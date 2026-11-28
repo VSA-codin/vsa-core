@@ -1,0 +1,56 @@
+{
+  "name": "vsa-core",
+  "version": "0.27.1",
+  "private": true,
+  "description": "VSA Core: privacy-first Steam idler with a local control panel, plus the R4R comment bot as a bundled module.",
+  "bin": {
+    "vsa-idle": "bin/vsa-idle.js"
+  },
+  "main": "src/idler.js",
+  "scripts": {
+    "start": "node bin/vsa-idle.js run",
+    "check": "node --check bin/vsa-idle.js && node --check src/config.js && node --check src/paths.js && node --check src/store.js && node --check src/jwt.js && node --check src/privacy.js && node --check src/log.js && node --check src/prompt.js && node --check src/rotation.js && node --check src/idler.js && node --check src/steam.js && node --check src/badges.js && node --check src/farm.js && node --check src/settings.js && node --check src/artwork.js && node --check src/doctor.js && node --check src/guard.js && node --check src/account-settings.js && node --check src/stats.js && node --check src/qr-login.js && node --check src/web/auth.js && node --check src/web/modules.js && node --check src/web/server.js && node --check src/web/public/app.js && node --check src/web/public/i18n.js && node --check src/bundled-modules.js && node --check src/login-all.js && node --check src/avatars.js && node --check src/backup.js && node --check src/goals.js && node --check src/schedule.js && node --check src/notify.js && node --check src/autobackup.js && node --check src/sysmon.js && node --check src/freegames.js && npm run check --workspace rep4rep-bot && node --check twofa/panel-module/server.js && node --check twofa/panel-module/view.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "qrcode-terminal": "0.12.0",
+    "steam-session": "1.9.4",
+    "steam-user": "5.3.0"
+  },
+  "overrides": {
+    "adm-zip": "0.6.1",
+    "steam-appticket": {
+      "protobufjs": "7.6.6"
+    },
+    "request": {
+      "form-data": "2.5.6",
+      "qs": "6.16.0"
+    }
+  },
+  "keywords": [
+    "steam",
+    "idle",
+    "vps",
+    "privacy"
+  ],
+  "author": "VSA (Discord: ._vsa) <https://github.com/VSA-codin>",
+  "license": "MIT",
+  "workspaces": [
+    "r4r"
+  ],
+  "allowScripts": {
+    "sqlite3@6.0.1": true,
+    "protobufjs": false
+  },
+  "homepage": "https://github.com/VSA-codin/vsa-core",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/VSA-codin/vsa-core.git"
+  },
+  "bugs": {
+    "url": "https://github.com/VSA-codin/vsa-core/issues"
+  }
+}

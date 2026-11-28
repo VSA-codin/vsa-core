@@ -1,0 +1,13 @@
+# Owner: VSA
+# Discord: ._vsa
+# GitHub: https://github.com/VSA-codin
+[Unit]
+Description=Run R4R Bot every hour
+
+[Timer]
+OnCalendar=hourly
+Persistent=false
+Unit=r4r-bot.service
+
+[Install]
+WantedBy=timers.target

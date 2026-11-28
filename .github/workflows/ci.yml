@@ -1,0 +1,37 @@
+# Owner: VSA
+# Discord: ._vsa
+# GitHub: https://github.com/VSA-codin
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Build the sqlite3 native module (the only install script the R4R bot needs)
+        run: npm rebuild sqlite3
+      - run: npm run check
+      - run: npm test
+      - name: Refuse to build with secrets tracked in git
+        run: |
+          if git ls-files | grep -E '(^|/)(config\.json|tokens\.json|state\.json|web-token|web-auth\.json|stats\.json|steamprofiles\.db.*|steam-2fa\.json|steam-passwords\.json|\.env)$'; then
+            echo "Secret or runtime file is tracked by git" >&2
+            exit 1
+          fi
+      - name: Dependency audit
+        # Informational: the R4R bot's steamcommunity brings old transitive packages that have no upstream fix yet.
+        run: npm audit --omit=dev || true

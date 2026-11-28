@@ -1,0 +1,37 @@
+# Owner: VSA
+# Discord: ._vsa
+# GitHub: https://github.com/VSA-codin
+# vsa-idle-failure - sends one Telegram message when vsa-idle.service has failed for good
+# (systemd gave up restarting it). Started by "OnFailure=" in vsa-idle.service; you do not enable it.
+#
+# EDIT BEFORE INSTALLING: replace USER, the project path and the Node.js path (find it with: command -v node).
+# Needs notify.telegram in config.json (see the README); with Telegram off it does nothing.
+
+[Unit]
+Description=vsa-idle failure alert (Telegram)
+
+[Service]
+Type=oneshot
+User=USER
+Group=USER
+WorkingDirectory=/home/USER/apps/vsa-core
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node /home/USER/apps/vsa-core/bin/vsa-idle.js notify-failure
+StandardInput=null
+StandardOutput=journal
+StandardError=journal
+UMask=0077
+
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+LockPersonality=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX

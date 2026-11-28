@@ -1,0 +1,8 @@
+{
+  "id": "r4r",
+  "title": "R4R bot",
+  "version": "1.0.0",
+  "entry": "server.js",
+  "view": "view.js",
+  "author": "VSA (Discord: ._vsa, GitHub: https://github.com/VSA-codin)"
+}

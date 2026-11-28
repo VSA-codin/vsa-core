@@ -1,0 +1,396 @@
+<!doctype html>
+<!-- Owner: VSA | Discord: ._vsa | GitHub: https://github.com/VSA-codin -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="dark light">
+  <title>VSA Core</title>
+  <link rel="icon" href="/icon">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-overview" viewBox="0 0 24 24"><path d="M4 5h7v7H4zM13 5h7v4h-7zM13 11h7v8h-7zM4 14h7v5H4z"/></symbol>
+    <symbol id="i-games" viewBox="0 0 24 24"><path d="M12 4 3 8.5 12 13l9-4.5zM3 12.5 12 17l9-4.5M3 16.5 12 21l9-4.5"/></symbol>
+    <symbol id="i-farm" viewBox="0 0 24 24"><rect x="4" y="6" width="11" height="14" rx="2"/><path d="M9 6V4h11v12h-3"/></symbol>
+    <symbol id="i-log" viewBox="0 0 24 24"><path d="M5 6h14M5 11h14M5 16h9M5 20h5"/></symbol>
+    <symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16"/><path d="M12 4a8 8 0 0 1 0 16z" class="fill"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path d="M10 5H5v14h5M14 8l4 4-4 4M18 12H9"/></symbol>
+    <symbol id="i-modules" viewBox="0 0 24 24"><path d="M5 5h6v6H5zM13 5h6v6h-6zM5 13h6v6H5zM16 13v6M13 16h6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.6-3.2 2.9-5 5.5-5s4.9 1.8 5.5 5M16 6.3a3 3 0 0 1 0 5.6M18 14.4c1.5.7 2.5 2.1 2.9 4.1"/></symbol>
+    <symbol id="i-stats" viewBox="0 0 24 24"><path d="M5 19v-7M12 19V5M19 19v-10"/></symbol>
+    <symbol id="i-add" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></symbol>
+    <symbol id="i-mark" viewBox="0 0 32 32"><circle cx="16" cy="16" r="11"/><circle cx="16" cy="16" r="3.2" class="dot"/></symbol>
+  </svg>
+  <svg id="icon-proto" aria-hidden="true" focusable="false" hidden><use href="#i-mark"/></svg>
+
+  <!-- ===== sign in ===== -->
+  <section id="login" class="gate" hidden>
+    <div class="gate-box">
+      <img class="logo" src="/icon" alt="" width="64" height="64">
+      <h1 data-i18n>VSA Core</h1>
+      <p class="lede" data-i18n>Control center. Nothing here leaves this machine.</p>
+      <form id="login-form" autocomplete="off">
+        <div id="user-row" hidden>
+          <label for="username" data-i18n>User name</label>
+          <input id="username" type="text" autocomplete="username" spellcheck="false" maxlength="64">
+        </div>
+        <label for="token" id="token-label">Access token</label>
+        <div class="token-row">
+          <input id="token" type="password" autocomplete="off" spellcheck="false" required>
+          <button type="button" id="token-toggle" class="quiet" aria-pressed="false" data-i18n>Show</button>
+        </div>
+        <button type="submit" class="primary wide" data-i18n>Sign in</button>
+      </form>
+      <p id="login-error" class="msg bad" role="alert"></p>
+      <p id="login-hint" class="hint">The token is shown in the terminal where vsa-idle runs, or print it with:<br><code>vsa-idle web-token</code></p>
+    </div>
+  </section>
+
+  <!-- ===== the panel ===== -->
+  <div id="app" class="app" hidden>
+    <aside class="side">
+      <div class="brand">
+        <img class="logo" src="/icon" alt="" width="44" height="44">
+        <span><b data-i18n>VSA Core</b><small data-i18n>Control center</small></span>
+      </div>
+      <nav aria-label="Sections" data-i18n-attrs="aria-label">
+        <p class="nav-group" data-i18n>Dashboard</p>
+        <a href="#overview" data-view="overview"><svg aria-hidden="true"><use href="#i-overview"/></svg><span data-i18n>Overview</span></a>
+        <a href="#games" data-view="games"><svg aria-hidden="true"><use href="#i-games"/></svg><span data-i18n>Games</span></a>
+        <a href="#farming" data-view="farming"><svg aria-hidden="true"><use href="#i-farm"/></svg><span data-i18n>Farming</span></a>
+        <a href="#stats" data-view="stats"><svg aria-hidden="true"><use href="#i-stats"/></svg><span data-i18n>Statistics</span></a>
+        <a href="#machine" data-view="machine"><svg aria-hidden="true"><use href="#i-gear"/></svg><span data-i18n>This machine</span></a>
+        <a href="#free" data-view="free"><svg aria-hidden="true"><use href="#i-games"/></svg><span data-i18n>Free on Steam</span></a>
+        <a href="#add" data-view="add"><svg aria-hidden="true"><use href="#i-add"/></svg><span data-i18n>Add account</span></a>
+        <p class="nav-group" id="module-group" hidden data-i18n>Modules</p>
+        <div id="module-nav" class="module-nav"></div>
+        <p class="nav-group" data-i18n>System</p>
+        <a href="#settings" data-view="settings"><svg aria-hidden="true"><use href="#i-gear"/></svg><span data-i18n>Settings</span></a>
+        <a href="#log" data-view="log"><svg aria-hidden="true"><use href="#i-log"/></svg><span data-i18n>Log</span></a>
+      </nav>
+      <p class="side-note" data-i18n>Runs on this machine only. Nothing here is sent anywhere, and passwords or Steam Guard codes are never typed in this page.</p>
+    </aside>
+
+    <div class="stage">
+      <header class="topbar">
+        <div class="live" id="live"><span class="lamp"></span><span id="live-text">Connecting</span></div>
+        <div class="meta" id="meta"></div>
+        <span class="spacer"></span>
+        <div class="tools">
+          <button id="theme" class="quiet" type="button" title="Switch between system, light and dark" data-i18n-attrs="title"><svg aria-hidden="true"><use href="#i-theme"/></svg><span id="theme-label">System</span></button>
+          <button id="logout" class="quiet" type="button" title="Sign out" data-i18n-attrs="title"><svg aria-hidden="true"><use href="#i-out"/></svg><span data-i18n>Sign out</span></button>
+        </div>
+        <div class="who"><img class="logo avatar" src="/icon" alt="" width="40" height="40"><span><b data-i18n>Local panel</b><small data-i18n>this machine</small></span></div>
+      </header>
+
+    <main>
+      <p id="banner" class="banner" role="alert" hidden></p>
+
+      <!-- overview -->
+      <section id="view-overview" class="view" hidden>
+        <header class="view-head">
+          <h2 class="greeting-line"><time id="clock" class="clock"></time><span id="greeting">Overview</span></h2>
+          <p id="summary" class="summary"></p>
+        </header>
+        <div id="stats" class="stats"></div>
+        <fieldset class="status-pick">
+          <legend data-i18n>Steam status</legend>
+          <div class="seg-control" role="radiogroup" aria-label="Steam status" data-i18n-attrs="aria-label">
+            <label><input type="radio" name="persona" value="online"><span data-i18n>Online</span></label>
+            <label><input type="radio" name="persona" value="away"><span data-i18n>Away</span></label>
+            <label><input type="radio" name="persona" value="invisible"><span data-i18n>Invisible</span></label>
+            <label><input type="radio" name="persona" value="offline"><span data-i18n>Offline</span></label>
+          </div>
+          <p id="persona-note" class="note" role="status"></p>
+        </fieldset>
+        <div id="lanes-tools" class="lanes-tools" hidden></div>
+        <div id="lanes" class="lanes"></div>
+        <p id="farm-note" class="note"></p>
+      </section>
+
+      <!-- games and rotation -->
+      <section id="view-games" class="view" hidden>
+        <header class="view-head">
+          <h2 data-i18n>Games and rotation</h2>
+          <p class="summary" data-i18n>Choose what is played and how often it changes. Saving restarts the rotation at the first batch. Pick an account to give it its own games; the others follow the settings for everyone.</p>
+        </header>
+
+        <form id="settings-form" autocomplete="off">
+          <div class="scope-bar" id="scope-bar">
+            <div id="games-scope" class="acct-tiles" role="radiogroup" aria-label="Settings for" data-i18n-attrs="aria-label"></div>
+            <label class="own-toggle" id="own-wrap" hidden><input type="checkbox" id="own-toggle"><span data-i18n>Own games and rotation for this account</span></label>
+          </div>
+          <p class="note" id="scope-note" hidden></p>
+          <div class="split" id="games-split">
+            <div class="col-controls">
+              <fieldset class="group">
+                <legend data-i18n>What to play</legend>
+                <div class="seg-control" role="radiogroup" aria-label="What to play" data-i18n-attrs="aria-label">
+                  <label><input type="radio" name="mode" value="all"><span data-i18n>Whole library</span></label>
+                  <label><input type="radio" name="mode" value="selected"><span data-i18n>Chosen games</span></label>
+                </div>
+              </fieldset>
+
+              <fieldset class="group">
+                <legend data-i18n>Change games every</legend>
+                <div class="chips" id="presets" role="group" aria-label="Rotation time presets" data-i18n-attrs="aria-label"></div>
+                <div class="inline">
+                  <input id="rotate-value" type="number" min="1" step="any" required aria-label="Rotation time" data-i18n-attrs="aria-label">
+                  <select id="rotate-unit" aria-label="Unit" data-i18n-attrs="aria-label"><option value="minutes" data-i18n>minutes</option><option value="hours" data-i18n>hours</option></select>
+                </div>
+                <p class="note" data-i18n>Shortest is 30 minutes, longest is 7 days.</p>
+              </fieldset>
+
+              <fieldset class="group">
+                <legend data-i18n>Games at once</legend>
+                <div class="stepper">
+                  <button type="button" id="batch-minus" class="quiet" aria-label="One game fewer" data-i18n-attrs="aria-label">−</button>
+                  <input id="batch-size" type="number" min="1" max="32" step="1" required aria-label="Games at once" data-i18n-attrs="aria-label">
+                  <button type="button" id="batch-plus" class="quiet" aria-label="One game more" data-i18n-attrs="aria-label">+</button>
+                  <button type="button" id="batch-max" class="quiet" data-i18n>Max (32)</button>
+                </div>
+                <p class="note" data-i18n>Steam plays up to 32 games per account at once. Fewer games than this means no rotation: everything plays together.</p>
+              </fieldset>
+
+              <div class="plan" id="plan" aria-live="polite"></div>
+            </div>
+
+            <div class="col-library">
+              <fieldset class="group library">
+                <legend data-i18n>Library</legend>
+                <div id="all-note" class="note" hidden></div>
+                <div id="picker" hidden>
+                  <div class="picker-bar">
+                    <input id="game-filter" type="search" placeholder="Search by name or app ID" spellcheck="false" aria-label="Search the library" data-i18n-attrs="placeholder,aria-label">
+                  </div>
+                  <div class="picker-actions">
+                    <span id="selected-count" class="count"></span>
+                    <button type="button" id="select-visible" class="quiet" data-i18n>Select shown</button>
+                    <button type="button" id="clear-selection" class="quiet" data-i18n>Clear</button>
+                  </div>
+                  <ul id="game-list" class="game-list"></ul>
+                  <p id="library-note" class="note"></p>
+                  <button type="button" id="reload-library" class="quiet" hidden data-i18n>Reload library</button>
+                </div>
+              </fieldset>
+            </div>
+          </div>
+
+          <div class="savebar" id="savebar" hidden>
+            <span id="savebar-text" data-i18n>Unsaved changes</span>
+            <span class="spacer"></span>
+            <button type="button" id="revert" class="quiet" data-i18n>Discard</button>
+            <button type="submit" class="primary" data-i18n>Save and restart rotation</button>
+          </div>
+          <p id="settings-msg" class="msg" role="status"></p>
+        </form>
+      </section>
+
+      <!-- card farming -->
+      <section id="view-farming" class="view" hidden>
+        <header class="view-head">
+          <h2 data-i18n>Card farming</h2>
+          <p class="summary" data-i18n>Plays the games that still have trading card drops until the drops are gone, then goes back to normal idling. Drops are read from each account's badge page.</p>
+        </header>
+
+        <form id="farm-form" autocomplete="off">
+          <fieldset class="group">
+            <legend data-i18n>Card farming</legend>
+            <div class="seg-control" role="radiogroup" aria-label="Card farming" data-i18n-attrs="aria-label">
+              <label><input type="radio" name="farm-enabled" value="off"><span data-i18n>Off</span></label>
+              <label><input type="radio" name="farm-enabled" value="on"><span data-i18n>On</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="group">
+            <legend data-i18n>Games at once</legend>
+            <div class="stepper">
+              <input id="farm-simultaneous" type="number" min="1" max="32" step="1" required aria-label="Games farmed at once" data-i18n-attrs="aria-label">
+            </div>
+            <p class="note" data-i18n>Games with the most recorded hours go first, up to this many at the same time (1 to 32).</p>
+          </fieldset>
+          <fieldset class="group">
+            <legend data-i18n>Check drops every</legend>
+            <div class="inline">
+              <input id="farm-recheck" type="number" min="5" max="360" step="1" required aria-label="Minutes between drop checks" data-i18n-attrs="aria-label">
+              <span class="note" data-i18n>minutes (5 to 360)</span>
+            </div>
+          </fieldset>
+          <div class="savebar static">
+            <span class="spacer"></span>
+            <button type="submit" class="primary" data-i18n>Save farming settings</button>
+          </div>
+          <p id="farm-msg" class="msg" role="status"></p>
+        </form>
+
+        <div id="farm-lists" class="farm-lists"></div>
+        <p class="note" id="farm-check-note"></p>
+      </section>
+
+      <!-- statistics -->
+      <section id="view-stats" class="view" hidden>
+        <header class="view-head">
+          <h2 data-i18n>Statistics</h2>
+          <p class="summary" data-i18n>Counted on this machine only, once a minute while an account is online. A day is a calendar day in your time zone.</p>
+        </header>
+        <label class="stats-range"><span data-i18n>Period</span> <select id="stats-range"></select></label>
+        <div id="stats-cards" class="stats"></div>
+        <article class="lane">
+          <header class="lane-head"><h3 data-i18n>Game hours per day</h3></header>
+          <div id="stats-bars" class="bars" role="img" data-i18n-attrs="aria-label" aria-label="Game hours per day"></div>
+        </article>
+        <article class="lane">
+          <header class="lane-head"><h3 data-i18n>Accounts</h3></header>
+          <div id="stats-accounts" class="tile-grid"></div>
+        </article>
+        <p class="note" data-i18n>Game hours add up the hours of every game that was played: two games for one hour count as 2 game hours. Nothing is counted from before this feature existed.</p>
+      </section>
+
+      <!-- this machine -->
+      <section id="view-machine" class="view" hidden>
+        <header class="view-head">
+          <h2 data-i18n>This machine</h2>
+        </header>
+        <article class="lane">
+          <div id="system-list" class="tile-grid wide"></div>
+        </article>
+      </section>
+
+      <!-- free offers -->
+      <section id="view-free" class="view" hidden>
+        <header class="view-head">
+          <h2 data-i18n>Free on Steam</h2>
+        </header>
+        <article class="lane" id="free-box">
+          <ul id="free-list" class="farm-list"></ul>
+          <p class="note" data-i18n>100% off can mean free to keep or free for a while: check the store page.</p>
+        </article>
+      </section>
+
+      <!-- add account -->
+      <section id="view-add" class="view" hidden>
+        <header class="view-head">
+          <h2 data-i18n>Add account</h2>
+          <p class="summary" data-i18n>Sign in with the Steam app on your phone. Nothing is typed in this page.</p>
+        </header>
+        <article class="lane">
+          <header class="lane-head"><h3 data-i18n>Sign in with a QR code</h3></header>
+          <div class="qr-body">
+            <div id="qr-box" class="qr-box" role="img" aria-label="QR code to sign in to Steam" data-i18n-attrs="aria-label" hidden></div>
+            <div class="qr-side">
+              <ol class="qr-steps">
+                <li data-i18n>Open the Steam app on your phone and go to Steam Guard.</li>
+                <li data-i18n>Choose "Sign in with QR code" and scan the code shown here.</li>
+                <li data-i18n>Approve the sign-in in the app.</li>
+              </ol>
+              <p id="qr-status" class="state" role="status"></p>
+              <p id="qr-note" class="note" role="status" hidden></p>
+              <div class="qr-actions">
+                <button id="qr-start" type="button" class="primary" data-i18n>Show QR code</button>
+                <button id="qr-cancel" type="button" class="quiet" hidden data-i18n>Cancel</button>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="lane">
+          <header class="lane-head"><h3 data-i18n>Accounts with a password</h3></header>
+          <p id="qr-password-note" class="note"></p>
+        </article>
+      </section>
+
+      <!-- settings -->
+      <section id="view-settings" class="view" hidden>
+        <header class="view-head">
+          <h2 data-i18n>Settings</h2>
+          <p class="summary" data-i18n>Language and time zone of this panel, and settings for single accounts.</p>
+        </header>
+        <form id="ui-form" autocomplete="off">
+          <fieldset class="group">
+            <legend data-i18n>Language</legend>
+            <select id="ui-language" data-i18n-attrs="aria-label" aria-label="Language"></select>
+          </fieldset>
+          <fieldset class="group">
+            <legend data-i18n>Time zone</legend>
+            <input id="ui-zone" type="text" list="zone-list" spellcheck="false" maxlength="64" required data-i18n-attrs="aria-label" aria-label="Time zone">
+            <p class="note" data-i18n>The clock and the greeting follow this time zone. Start typing a city or region, for example Europe/Warsaw.</p>
+          </fieldset>
+          <div class="savebar static">
+            <span class="spacer"></span>
+            <button type="submit" class="primary" data-i18n>Save</button>
+          </div>
+          <p id="ui-msg" class="msg" role="status"></p>
+        </form>
+
+        <form id="hours-form" autocomplete="off">
+          <fieldset class="group">
+            <legend data-i18n>Active hours</legend>
+            <div class="hours-row">
+              <label><span data-i18n>From</span><input id="hours-from" type="time"></label>
+              <label><span data-i18n>To</span><input id="hours-to" type="time"></label>
+            </div>
+            <p class="note" data-i18n>Idle only between these times, in the time zone above (for example 22:00 to 07:00 for the night). Leave both empty to idle around the clock. An account can have its own hours below.</p>
+          </fieldset>
+          <div class="savebar static">
+            <span class="spacer"></span>
+            <button type="submit" class="primary" data-i18n>Save active hours</button>
+          </div>
+          <p id="hours-msg" class="msg" role="status"></p>
+        </form>
+
+        <header class="view-head sub">
+          <h2 data-i18n>Accounts</h2>
+          <p class="summary" data-i18n>Leave a field on "Same as everyone" to use the global setting. The games to play are chosen per account on the Games page.</p>
+        </header>
+        <div id="account-settings" class="lanes"></div>
+      </section>
+
+      <!-- add-on modules (listed by the owner in config.json) put their pages here -->
+      <div id="module-views"></div>
+
+      <!-- log -->
+      <section id="view-log" class="view" hidden>
+        <header class="view-head">
+          <h2 data-i18n>Log</h2>
+          <p class="summary" data-i18n>Kept in memory only, newest at the bottom. Accounts appear by their Steam profile name (a masked login until Steam has sent it).</p>
+        </header>
+        <div class="log-tools">
+          <div class="seg-control small" role="radiogroup" aria-label="Level" data-i18n-attrs="aria-label">
+            <label><input type="radio" name="level" value="all" checked><span data-i18n>All</span></label>
+            <label><input type="radio" name="level" value="warn"><span data-i18n>Warnings</span></label>
+            <label><input type="radio" name="level" value="error"><span data-i18n>Errors</span></label>
+          </div>
+          <input id="log-filter" type="search" placeholder="Filter lines" spellcheck="false" aria-label="Filter log lines" data-i18n-attrs="placeholder,aria-label">
+          <label class="follow"><input type="checkbox" id="log-follow" checked> <span data-i18n>Follow</span></label>
+          <button type="button" id="log-copy" class="quiet" data-i18n>Copy shown</button>
+        </div>
+        <div id="log" class="log" role="log" aria-live="off" tabindex="0"></div>
+      </section>
+    </main>
+    </div>
+  </div>
+
+  <datalist id="zone-list"></datalist>
+
+  <!-- asked once: the time zone has no default -->
+  <div id="zone-dialog" class="dialog" role="dialog" aria-modal="true" aria-labelledby="zone-title" hidden>
+    <form id="zone-form" class="dialog-box" autocomplete="off">
+      <h2 id="zone-title" data-i18n>Choose your time zone</h2>
+      <p class="note" data-i18n>The clock and the greeting use it. You can change it later in Settings.</p>
+      <label for="zone-language" data-i18n>Language</label>
+      <select id="zone-language"></select>
+      <label for="zone-input" data-i18n>Time zone</label>
+      <input id="zone-input" type="text" list="zone-list" spellcheck="false" maxlength="64" required>
+      <p id="zone-msg" class="msg bad" role="alert"></p>
+      <button type="submit" class="primary wide" data-i18n>Continue</button>
+    </form>
+  </div>
+
+  <script src="/i18n.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

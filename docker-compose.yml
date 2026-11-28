@@ -1,0 +1,37 @@
+# Owner: VSA
+# Discord: ._vsa
+# GitHub: https://github.com/VSA-codin
+# VSA Core (vsa-idle) with Docker Compose. NOT RUN by the author yet: see docs/VERIFY.md.
+#
+#   docker compose build
+#   docker compose run --rm vsa-core node bin/vsa-idle.js login-qr     # or: ... login ACCOUNT
+#   docker compose up -d
+#   docker compose exec vsa-core node bin/vsa-idle.js web-token        # the panel's access token
+#
+# The panel is published on this machine only (127.0.0.1:8787). From another computer use an SSH tunnel;
+# do not publish it on a public address.
+services:
+  vsa-core:
+    build: .
+    image: vsa-core:local
+    restart: unless-stopped
+    # Exit code 78 (the saved login no longer works) should not restart in a loop: log in again instead.
+    stop_grace_period: 10s
+    environment:
+      VSA_IDLE_DIR: /data
+      VSA_IDLE_WEB: "1"
+      VSA_IDLE_WEB_HOST: 0.0.0.0
+    volumes:
+      - vsa-core-data:/data
+    ports:
+      - "127.0.0.1:8787:8787"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  vsa-core-data:

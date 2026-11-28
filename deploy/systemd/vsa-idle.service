@@ -1,0 +1,62 @@
+# Owner: VSA
+# Discord: ._vsa
+# GitHub: https://github.com/VSA-codin
+# vsa-idle - keeps your Steam accounts "playing" in the background.
+#
+# EDIT BEFORE INSTALLING: replace USER, the project path and the Node.js path
+# (find it with:  command -v node).
+
+[Unit]
+Description=vsa-idle Steam idler
+After=network-online.target
+# When systemd gives up (the service failed for good), send one Telegram message. Needs vsa-idle-failure.service.
+OnFailure=vsa-idle-failure.service
+Wants=network-online.target
+StartLimitIntervalSec=3600
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=USER
+Group=USER
+WorkingDirectory=/home/USER/apps/vsa-core
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node /home/USER/apps/vsa-core/bin/vsa-idle.js run
+
+Restart=always
+RestartSec=30
+# Exit code 78 = Steam no longer accepts the saved login. Restarting would not
+# help; run "vsa-idle login" again instead.
+RestartPreventExitStatus=78
+
+StandardInput=null
+StandardOutput=journal
+StandardError=journal
+
+# Files created by the service (tokens, state) are private to USER.
+UMask=0077
+
+# Hardening. The service only needs outbound network access and write access to
+# its own data directory. Check the result with: systemd-analyze security vsa-idle.service
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ReadWritePaths=/home/USER/.config/vsa-idle
+# Only needed with the R4R bot page and the 2FA page in the panel (pause / account switches, and the Steam Guard secrets file).
+# The "-" means: ignore the line while the folder does not exist yet. Create it first: mkdir -p ~/.config/r4r/panel
+ReadWritePaths=-/home/USER/.config/r4r
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+RestrictRealtime=true
+LockPersonality=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+
+[Install]
+WantedBy=multi-user.target
