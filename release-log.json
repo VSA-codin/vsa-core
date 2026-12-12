@@ -1,0 +1,113 @@
+{
+  "note": "Append-only. Every entry holds the hash of the one before it. A copy kept somewhere else is what makes it useful.",
+  "entries": [
+    {
+      "version": "0.101.0",
+      "at": "2026-12-06",
+      "artifactSha256": "43d009572f4403bb81309ab7b27b88502d11a633ca6516e2b3445ccddf949e72",
+      "manifestSha256": "b08b015587d56a147e89cd0f21ce63ea2f1d3a3b0cda81fd8f35a916cac14bc1",
+      "note": "0.101.0: destination broker, docs 32, release gate",
+      "prev": null,
+      "hash": "bdc9d64dd7d0b4561de4d0bb4a3d7e1f82bbb62c10153b1d1fa67a0372c952aa"
+    },
+    {
+      "version": "0.101.1",
+      "at": "2026-12-06",
+      "artifactSha256": "9681a9fa56d65e2bb0d8b21de88bb7a68fd3ed419f6c2c6cf2e1ed9a663136c9",
+      "manifestSha256": "b3bf0304385bf1ff08efbfc74040068a6b5cc3f6b45781496ed87447bfc475d0",
+      "note": "0.101.1: drill reads sealed files",
+      "prev": "bdc9d64dd7d0b4561de4d0bb4a3d7e1f82bbb62c10153b1d1fa67a0372c952aa",
+      "hash": "df22f81663c82aec7c45c1569c5de8db15068a9784e99da398265842d3280146"
+    },
+    {
+      "version": "0.102.0",
+      "at": "2026-12-06",
+      "artifactSha256": "73106f072a8c507a51659d7442880540d29ef12c259841b0c4ec1a0163e014d1",
+      "manifestSha256": "e5ab9a015cdd732cb1639c65e2ad883f7e2f7b1bc8c0f17fa518a00722c754bc",
+      "note": "0.102.0: Oversight page, rotation time windows, module metrics and heap cap",
+      "prev": "df22f81663c82aec7c45c1569c5de8db15068a9784e99da398265842d3280146",
+      "hash": "656e09995ad81862f4a70687d635d6ad62d2a16fc22ecaecfc47b23ea707212f"
+    },
+    {
+      "version": "0.102.1",
+      "at": "2026-12-06",
+      "artifactSha256": "362bf8dcd75861f4e3229aaafc54e977926d847e7449f0756ca325f498bfcad6",
+      "manifestSha256": "f015b89c851286aa3a9cda666fa4784512948412d1235d00d72c9f051a539519",
+      "note": "0.102.1: gameMetadata read-only capability, spec 36 matrix table, test fix",
+      "prev": "656e09995ad81862f4a70687d635d6ad62d2a16fc22ecaecfc47b23ea707212f",
+      "hash": "02e4f6adb048df81a2ac96018f00987823c409dbad0ca793e50ad2ee41b52513"
+    },
+    {
+      "version": "0.102.2",
+      "at": "2026-12-06",
+      "artifactSha256": "d7b1bc5684ffb28957b1c277a957d53a00c390affbc42b15297f3d5e0c22908d",
+      "manifestSha256": "9eb9ed71f1c12a2ce847bd8d57cc8b5a1afa3b2603ce220c314465cfaf3bcde1",
+      "note": "0.102.2: platform smoke test, CI platform matrix",
+      "prev": "02e4f6adb048df81a2ac96018f00987823c409dbad0ca793e50ad2ee41b52513",
+      "hash": "dabfa53a96ba23bef14677f94e497fc3c68b4714652316da2f8a36a3db1c785d"
+    },
+    {
+      "version": "0.102.3",
+      "at": "2026-12-06",
+      "artifactSha256": "dd8fdb39648cc41a53222fbfb813a881b32f6ddba4622cad87930ea3829d8fe8",
+      "manifestSha256": "8afdc3208dca8b25d28677ddcc6d26a83e75688b2372f9091fc285c2d045f92d",
+      "note": "0.102.3: module limit 40, repeated hint fix",
+      "prev": "dabfa53a96ba23bef14677f94e497fc3c68b4714652316da2f8a36a3db1c785d",
+      "hash": "8ab2e6abe97b04488fea74485d7e944e03211e7ccc7f4b543c2927dd258a06ad"
+    },
+    {
+      "version": "0.102.4",
+      "at": "2026-12-06",
+      "artifactSha256": "44c8ce52f6dd79fda83df7ce1055e6f00130a16b269b6a66e2141b2eb671059c",
+      "manifestSha256": "293d61b9c1a86a9cea22dd90fea1f3b205ab388288bae2ffa1a8d0976f416047",
+      "note": "0.102.4: Oversight page fixed, time zone drop-down, unified controls",
+      "prev": "8ab2e6abe97b04488fea74485d7e944e03211e7ccc7f4b543c2927dd258a06ad",
+      "hash": "2d98c7fc4d8b66c258ebced6d9218cd5dd8b8744c0541c44c68060ea527f8332"
+    },
+    {
+      "version": "0.102.5",
+      "at": "2026-12-06",
+      "artifactSha256": "6aff9302fa8fe42cdc362b1ddbca54560151f80bdf7f74a36a4199230d55c9ca",
+      "manifestSha256": "0825cc89316d3529d238d718d0008efed5d42f300208dbc88b690d81b0b8d6ae",
+      "note": "0.102.5: narrow-screen fixes",
+      "prev": "2d98c7fc4d8b66c258ebced6d9218cd5dd8b8744c0541c44c68060ea527f8332",
+      "hash": "290ee98fb10b0757f3a1a62ad9311bfee334336159fb13ad1b6bb839148b3f2f"
+    },
+    {
+      "version": "0.102.6",
+      "at": "2026-12-12",
+      "artifactSha256": "a3c8a6251c0fb194c6696e4f3fe315af4d1c6dad6ac59444255099b2615bd414",
+      "manifestSha256": "bbf4133eedadd36a684bef376f4f22314f6eae47558bb3ef9fe99234b8bfb16a",
+      "note": "0.102.6: SIGUSR1 guard, sidebar scrollbar fix",
+      "prev": "290ee98fb10b0757f3a1a62ad9311bfee334336159fb13ad1b6bb839148b3f2f",
+      "hash": "661552af37d5e662c515708956907821a83bb52339d8a0d716e88fa7bc3ad5fd"
+    },
+    {
+      "version": "0.102.7",
+      "at": "2026-12-12",
+      "artifactSha256": "9d5ba27367866cd12a9f3984e5f957b5bc2caaae304892683797c4ca1f8cc1f2",
+      "manifestSha256": "208b96602395074b9b8ab29f59a0302fc7c03134b5d871abb7dff45aa6f5f52a",
+      "note": "0.102.7: spec review doc, lockout test",
+      "prev": "661552af37d5e662c515708956907821a83bb52339d8a0d716e88fa7bc3ad5fd",
+      "hash": "1adce0d2c25f87fa7f8ac820aad049569e25b57c394fb9ab92b1846a4370e073"
+    },
+    {
+      "version": "0.103.0",
+      "at": "2026-12-12",
+      "artifactSha256": "0058b570b337c28be61d114aaa7e6f37f28a27bb31ac2857d12a0642036350b7",
+      "manifestSha256": "04d9fc72ce9e97e244526ee8c3b20ff55d5de79ac33594759ced71d94f93e379",
+      "note": "0.103.0: lazyModules",
+      "prev": "1adce0d2c25f87fa7f8ac820aad049569e25b57c394fb9ab92b1846a4370e073",
+      "hash": "741826b44ce2dc6bd9bf96eb406c6a8506a649133aa98df2c3e5364446984d82"
+    },
+    {
+      "version": "1.0.0",
+      "at": "2026-12-12",
+      "artifactSha256": "e4919b3c79afaf8278ac29a45ecefb884a5f9ebb56a038f93a6fc7290019f6cb",
+      "manifestSha256": "a87301d9c1a008a6a98a057c7172455db53170fe9e23593578a3bcc1e2ae1c7c",
+      "note": "1.0.0: first public release",
+      "prev": "741826b44ce2dc6bd9bf96eb406c6a8506a649133aa98df2c3e5364446984d82",
+      "hash": "d07ae339c372c28c9a337e8dde973e2b8b19b9e7e5d1b0a54998214a727172d2"
+    }
+  ]
+}

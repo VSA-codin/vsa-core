@@ -1,0 +1,98 @@
+{
+  "note": "Reliability Scorecard (spec 12.59): separate result per area, each with a date, version, environment and scope. There is NO total and NO percentage: a sum would look more precise than it is. 'notCovered' says what a PASS does not show.",
+  "categories": [
+    {
+      "id": "integrity",
+      "title": "Integrity",
+      "scope": "files, audit log, journal, baseline, self-healing, fail-safe",
+      "tests": [
+        "integrity.test.js",
+        "baseline.test.js",
+        "audit-log.test.js",
+        "journal.test.js",
+        "fail-safe.test.js",
+        "self-healing.test.js",
+        "repair-planner.test.js"
+      ],
+      "notCovered": "does not prove that the files on YOUR machine are intact: run `vsa-idle integrity` and `doctor` for that"
+    },
+    {
+      "id": "backup-restore",
+      "title": "Backup and restore",
+      "scope": "backup format, restore all-or-nothing, recovery key, recovery drill, disaster recovery plan",
+      "tests": [
+        "backup-v2.test.js",
+        "backup-telegram.test.js",
+        "disaster-recovery.test.js",
+        "recovery-drill.test.js",
+        "recovery-key.test.js"
+      ],
+      "notCovered": "does not prove that YOUR backup files open: run `vsa-idle drill FILE`; no restore on a new machine was rehearsed"
+    },
+    {
+      "id": "privacy",
+      "title": "Privacy",
+      "scope": "data inventory, data flows, secret scan, redaction, forget, no outside assets, secrets in the Vault",
+      "tests": [
+        "data-governance.test.js",
+        "privacy-tools.test.js",
+        "redact.test.js",
+        "forget.test.js",
+        "guarantees.test.js",
+        "asset-independence.test.js",
+        "vault-secrets.test.js"
+      ],
+      "notCovered": "checks source and test data, not a running panel in a browser; the operating system, memory and swap are outside it"
+    },
+    {
+      "id": "compatibility",
+      "title": "Compatibility",
+      "scope": "Steam parsers on fixtures, Docker paths, library patch, clock handling, fuzzing of parsers",
+      "tests": [
+        "steam-registry.test.js",
+        "badges.test.js",
+        "paths-docker.test.js",
+        "steam-user-patch.test.js",
+        "trusted-time.test.js",
+        "fuzz-lab.test.js"
+      ],
+      "notCovered": "fixtures are synthetic, not live Steam pages; only this machine's OS and Node version were exercised"
+    },
+    {
+      "id": "dependencies",
+      "title": "Dependencies and licenses",
+      "scope": "lock-based graph, SBOM, license report, advisory matching, module conflicts",
+      "tests": [
+        "supply-chain.test.js"
+      ],
+      "notCovered": "reads the lock file and a file you import; no advisory data ships; installed node_modules are not compared with the lock"
+    },
+    {
+      "id": "modules",
+      "title": "Modules",
+      "scope": "manifest scan, sandbox provider, capabilities, message protocol, module host, frame policy, shipped modules",
+      "tests": [
+        "module-scan.test.js",
+        "module-host.test.js",
+        "module-store.test.js",
+        "capabilities-boundary.test.js",
+        "capabilities-readonly.test.js",
+        "sandbox-provider.test.js",
+        "ipc-protocol.test.js",
+        "module-frame.test.js",
+        "bundled-modules.test.js"
+      ],
+      "notCovered": "a static scan is not a proof of safety; whether the system sandbox works on your server is shown only by `vsa-idle sandbox check`"
+    },
+    {
+      "id": "updates",
+      "title": "Updates",
+      "scope": "air-gapped update check, rollback and freeze checks, migrations",
+      "tests": [
+        "airgap-update.test.js",
+        "migration-engine.test.js"
+      ],
+      "notCovered": "no update was applied to a real server by these tests; the signature of a release is not a TUF chain (see the hardening status)"
+    }
+  ]
+}

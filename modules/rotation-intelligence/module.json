@@ -1,0 +1,14 @@
+{
+  "id": "rotation-intelligence",
+  "title": "Rotation Intelligence",
+  "version": "1.0.0",
+  "author": "VSA Core",
+  "entry": "server.js",
+  "view": "view.js",
+  "needs": ["farmRead", "resourceRead"],
+  "sandbox": {
+    "read": ["../_shared", "../rotation-presets"],
+    "write": [],
+    "data": true
+  }
+}

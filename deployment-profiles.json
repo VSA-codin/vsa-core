@@ -1,0 +1,210 @@
+{
+  "note": "Deployment profiles (spec 12.56). A profile is a set of settings to preview (`vsa-idle profile diff NAME`, then `vsa-idle config preview`), plus what it needs from the host, plus what is NOT available there. Nothing is applied by itself. A profile never claims a mechanism the host does not have: `profile check` compares it with the real host.",
+  "profiles": [
+    {
+      "id": "home-desktop",
+      "title": "Home Desktop",
+      "for": "your own computer (Windows, macOS or Linux), used while you are logged in",
+      "requires": {
+        "platforms": [
+          "win32",
+          "darwin",
+          "linux"
+        ],
+        "container": false
+      },
+      "settings": {
+        "web.enabled": true,
+        "web.host": "127.0.0.1",
+        "notify.telegram.enabled": false,
+        "freeGames.enabled": false,
+        "backup.everyDays": 7,
+        "backup.keep": 4
+      },
+      "resourceProfile": "balanced",
+      "unavailable": [
+        "system sandbox for modules that do not ship with the program (needs Linux with bubblewrap): on Windows and macOS those modules stay off",
+        "restart after a crash by the operating system unless you set up a service yourself"
+      ],
+      "tests": [
+        "web-hardening.test.js",
+        "backup-v2.test.js"
+      ],
+      "notes": "The panel listens on this machine only. Automatic backups need a password first: set backup.password, then backup.auto true (the validator refuses backup.auto without one)."
+    },
+    {
+      "id": "secure-linux",
+      "title": "Secure Linux",
+      "for": "a Linux server run by a service manager (systemd) under a normal user",
+      "requires": {
+        "platforms": [
+          "linux"
+        ],
+        "container": false,
+        "notRoot": true
+      },
+      "settings": {
+        "web.enabled": true,
+        "web.host": "127.0.0.1",
+        "notify.telegram.enabled": false,
+        "freeGames.enabled": false,
+        "backup.everyDays": 3,
+        "backup.keep": 7
+      },
+      "resourceProfile": "balanced",
+      "unavailable": [
+        "system sandbox for outside modules only when `vsa-idle sandbox check` says 'supported' (bubblewrap with user namespaces); otherwise those modules stay off"
+      ],
+      "tests": [
+        "host-hardening.test.js",
+        "sandbox-provider.test.js",
+        "paths-docker.test.js"
+      ],
+      "notes": "Use deploy/systemd and read `vsa-idle doctor` (host hardening rows). Reach the panel through an SSH tunnel or a TLS proxy, not a public port. Automatic backups need a password first: set backup.password, then backup.auto true (the validator refuses backup.auto without one)."
+    },
+    {
+      "id": "rootless-docker",
+      "title": "Rootless Docker",
+      "for": "the program in a container run by a user without root rights (see docker-compose.yml)",
+      "requires": {
+        "platforms": [
+          "linux"
+        ],
+        "container": true,
+        "notRoot": true
+      },
+      "settings": {
+        "web.enabled": true,
+        "notify.telegram.enabled": false,
+        "backup.everyDays": 7,
+        "backup.keep": 4
+      },
+      "resourceProfile": "balanced",
+      "unavailable": [
+        "system sandbox for outside modules: a container usually forbids the user namespaces it needs; trust only what `vsa-idle sandbox check` reports inside the container",
+        "host hardening rows describe the container, not the host"
+      ],
+      "tests": [
+        "paths-docker.test.js"
+      ],
+      "notes": "Keep the published port on 127.0.0.1 and do not mount the Docker socket. web.host stays what docker-compose.yml sets (plain HTTP inside the container is only for a port published on 127.0.0.1). Automatic backups need a password first: set backup.password, then backup.auto true (the validator refuses backup.auto without one)."
+    },
+    {
+      "id": "windows-restricted",
+      "title": "Windows Restricted",
+      "for": "Windows with a standard (non-administrator) account",
+      "requires": {
+        "platforms": [
+          "win32"
+        ],
+        "container": false
+      },
+      "settings": {
+        "web.enabled": true,
+        "web.host": "127.0.0.1",
+        "notify.telegram.enabled": false,
+        "freeGames.enabled": false,
+        "backup.everyDays": 7,
+        "backup.keep": 4
+      },
+      "resourceProfile": "conservative",
+      "unavailable": [
+        "system sandbox for outside modules (not available on Windows)",
+        "file modes 600/700 are replaced by Windows ACLs: `vsa-idle acl check` shows them",
+        "the Linux host hardening checks do not exist on Windows"
+      ],
+      "tests": [
+        "winacl.test.js"
+      ],
+      "notes": "Run as a normal user, not as Administrator. Automatic backups need a password first: set backup.password, then backup.auto true (the validator refuses backup.auto without one)."
+    },
+    {
+      "id": "macos-secure",
+      "title": "macOS Secure",
+      "for": "macOS, a normal user account",
+      "requires": {
+        "platforms": [
+          "darwin"
+        ],
+        "container": false
+      },
+      "settings": {
+        "web.enabled": true,
+        "web.host": "127.0.0.1",
+        "notify.telegram.enabled": false,
+        "freeGames.enabled": false,
+        "backup.everyDays": 7,
+        "backup.keep": 4
+      },
+      "resourceProfile": "balanced",
+      "unavailable": [
+        "system sandbox for outside modules (not available on macOS)",
+        "the Linux host hardening checks do not exist on macOS",
+        "this profile has had no test run on a Mac by the project; nothing here is verified on macOS"
+      ],
+      "tests": [],
+      "notes": "NOT VERIFIED on macOS: the project's tests ran on Linux only. Automatic backups need a password first: set backup.password, then backup.auto true (the validator refuses backup.auto without one)."
+    },
+    {
+      "id": "low-resource",
+      "title": "Low Resource",
+      "for": "a small machine (for example 1 GB of memory, one core)",
+      "requires": {
+        "platforms": [
+          "win32",
+          "darwin",
+          "linux"
+        ],
+        "maxMemoryMB": 2048
+      },
+      "settings": {
+        "web.artwork": false,
+        "idle.batchSize": 8,
+        "farm.simultaneous": 8,
+        "farm.recheckMinutes": 30,
+        "notify.telegram.enabled": false,
+        "freeGames.enabled": false,
+        "backup.everyDays": 7,
+        "backup.keep": 2
+      },
+      "resourceProfile": "conservative",
+      "unavailable": [
+        "game pictures in the panel (web.artwork off: letter tiles instead)",
+        "few accounts at the same time: no promise is made about how many accounts a given machine can carry; measure with `vsa-idle resources status`"
+      ],
+      "tests": [
+        "resources.test.js"
+      ],
+      "notes": "Fewer games per account and slower re-checks to keep memory and requests low. Automatic backups need a password first: set backup.password, then backup.auto true (the validator refuses backup.auto without one)."
+    },
+    {
+      "id": "test-environment",
+      "title": "Test Environment",
+      "for": "a separate copy for trying a new version, with its own data folder",
+      "requires": {
+        "platforms": [
+          "win32",
+          "darwin",
+          "linux"
+        ],
+        "ownDataDir": true
+      },
+      "settings": {
+        "web.enabled": true,
+        "web.host": "127.0.0.1",
+        "web.port": 8788,
+        "notify.telegram.enabled": false,
+        "freeGames.enabled": false,
+        "backup.auto": false
+      },
+      "resourceProfile": "conservative",
+      "unavailable": [
+        "sharing anything with the production install: use another VSA_IDLE_DIR, another key folder, another port and another system user (spec 12.53)"
+      ],
+      "tests": [
+        "paths-docker.test.js"
+      ],
+      "notes": "Never copy production tokens into it; log in with a throw-away account if you need a login."
+    }
+  ]
+}

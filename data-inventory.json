@@ -1,0 +1,705 @@
+{
+  "note": "Data inventory (spec 12.23). Every file the program writes, its class, where it is, how it is protected, whether a backup holds it, and how long it is kept. A test checks that every file name the code writes is listed here and that every file marked sealed is a file the backup code treats as secret. Classes: Public (nothing private), Internal (program state, no personal data), Private (about your accounts or use), Sensitive (can be used against you if copied), Secret (gives access to an account or opens other data).",
+  "classes": [
+    "Public",
+    "Internal",
+    "Private",
+    "Sensitive",
+    "Secret"
+  ],
+  "files": [
+    {
+      "name": "tokens.json",
+      "class": "Secret",
+      "location": "data folder",
+      "contents": "Steam login tokens, one per account",
+      "protection": "sealed (sessions key, AES-256-GCM)",
+      "inBackup": true,
+      "retention": "kept until you delete it (not cut automatically)",
+      "sealed": "sessions"
+    },
+    {
+      "name": "web-token",
+      "class": "Secret",
+      "location": "data folder",
+      "contents": "the panel access token",
+      "protection": "sealed (sessions key)",
+      "inBackup": false,
+      "retention": "replaced when the token is rotated",
+      "sealed": "sessions"
+    },
+    {
+      "name": "account-keys.json",
+      "class": "Secret",
+      "location": "data folder",
+      "contents": "per-account data keys (opaque ids only)",
+      "protection": "sealed as a whole (sessions key)",
+      "inBackup": true,
+      "retention": "kept until you delete it (not cut automatically)",
+      "sealed": "sessions"
+    },
+    {
+      "name": "rep4rep.json",
+      "class": "Secret",
+      "location": "data folder",
+      "contents": "Rep4Rep switch, last comment time and its sealed session data",
+      "protection": "sealed (sessions key)",
+      "inBackup": true,
+      "retention": "kept until you delete it (not cut automatically)",
+      "sealed": "sessions"
+    },
+    {
+      "name": "rep4rep-key",
+      "class": "Secret",
+      "location": "data folder",
+      "contents": "key of the Rep4Rep part",
+      "protection": "sealed (sessions key)",
+      "inBackup": true,
+      "retention": "kept until you delete it (not cut automatically)",
+      "sealed": "sessions"
+    },
+    {
+      "name": "attestation-key.json",
+      "class": "Secret",
+      "location": "data folder",
+      "contents": "your optional report-signing key: public key in plain text, private key sealed",
+      "protection": "private key sealed (sessions key)",
+      "inBackup": false,
+      "retention": "until you delete it; made only when you run `evidence key create`"
+    },
+    {
+      "name": "steam-passwords.json",
+      "class": "Secret",
+      "location": "Rep4Rep config folder",
+      "contents": "passwords kept by the old Rep4Rep bot (read for one login, never copied)",
+      "protection": "sealed (sessions key)",
+      "inBackup": true,
+      "retention": "kept until you delete it (not cut automatically)",
+      "sealed": "sessions"
+    },
+    {
+      "name": "steam-2fa.json",
+      "class": "Secret",
+      "location": "Rep4Rep config folder",
+      "contents": "Steam Guard secrets of the old Rep4Rep bot",
+      "protection": "sealed (guard key)",
+      "inBackup": true,
+      "retention": "kept until you delete it (not cut automatically)",
+      "sealed": "guard"
+    },
+    {
+      "name": "qr-sessions.json",
+      "class": "Secret",
+      "location": "Rep4Rep config folder",
+      "contents": "web sessions made by QR sign-in in the Rep4Rep panel",
+      "protection": "sealed (sessions key)",
+      "inBackup": true,
+      "retention": "kept until you delete it (not cut automatically)",
+      "sealed": "sessions"
+    },
+    {
+      "name": "module-id.salt",
+      "class": "Sensitive",
+      "location": "data folder",
+      "contents": "random value that turns a login into an opaque module id; without it ids cannot be tied back to logins",
+      "protection": "plain text, mode 600, outside what a module can read",
+      "inBackup": false,
+      "retention": "until you delete it (ids then change)"
+    },
+    {
+      "name": "web-auth.json",
+      "class": "Sensitive",
+      "location": "data folder",
+      "contents": "panel user name and a salted scrypt hash of the password",
+      "protection": "hash only, mode 600",
+      "inBackup": true,
+      "retention": "kept until you delete it (not cut automatically)"
+    },
+    {
+      "name": "web-users.json",
+      "class": "Sensitive",
+      "location": "data folder",
+      "contents": "panel people: user name, role, accounts they may see, salted scrypt hash",
+      "protection": "hash only, mode 600",
+      "inBackup": false,
+      "retention": "kept until you delete it (not cut automatically)"
+    },
+    {
+      "name": "api-tokens.json",
+      "class": "Sensitive",
+      "location": "data folder",
+      "contents": "read-only API tokens: label, scope, dates and the SHA-256 of each token (the token itself cannot be recovered)",
+      "protection": "hash only, mode 600",
+      "inBackup": false,
+      "retention": "until you revoke or they expire"
+    },
+    {
+      "name": "config.json",
+      "class": "Private",
+      "location": "data folder",
+      "contents": "your settings; the chat-bot token and the backup passphrase inside it are sealed",
+      "protection": "secret values sealed (sessions key); the rest is plain",
+      "inBackup": true,
+      "retention": "until you change it; older copies in config-backups/",
+      "sealedPartly": true
+    },
+    {
+      "name": "state.json",
+      "class": "Private",
+      "location": "data folder",
+      "contents": "rotation state per account (which batch, since when)",
+      "protection": "plain text",
+      "inBackup": true,
+      "retention": "kept until you delete it (not cut automatically)"
+    },
+    {
+      "name": "stats.json",
+      "class": "Private",
+      "location": "data folder",
+      "contents": "play time per masked account label and day",
+      "protection": "plain text",
+      "inBackup": true,
+      "retention": "the last 90 days (src/stats.js)"
+    },
+    {
+      "name": "farm-history.json",
+      "class": "Private",
+      "location": "data folder",
+      "contents": "readings of the badge page and changes of drops left per masked account label (app ids and counts only, no names)",
+      "protection": "plain text",
+      "inBackup": true,
+      "retention": "last 100 readings and 300 changes per account (src/farm-history.js); removed by Forget account"
+    },
+    {
+      "name": "module-manifest-history.json",
+      "class": "Private",
+      "location": "data folder",
+      "contents": "per module: when its version, hash, needs, granted capabilities or declared hosts changed (module ids, short hashes, capability names, host names from the manifest; no account data)",
+      "protection": "plain text",
+      "inBackup": true,
+      "retention": "the last 20 changes of at most 60 modules (src/module-observatory.js)"
+    },
+    {
+      "name": "rep4rep-history.json",
+      "class": "Private",
+      "location": "data folder",
+      "contents": "the history of finished Rep4Rep passes (spec 21.8): time, duration, and per masked account label the counts of posted, submitted, refused and failed comments, skipped tasks and error flags (no Steam IDs, no persona names, no comment text, no task IDs, no key)",
+      "protection": "plain text",
+      "inBackup": true,
+      "retention": "the last 100 passes (src/rep4rep-insights.js); you can delete it with `vsa-idle r4r insights --clear --yes`"
+    },
+    {
+      "name": "notification-inbox.json",
+      "class": "Private",
+      "location": "data folder",
+      "contents": "the notification inbox (spec 21.5): short plain-text lines made from fixed templates (masked account labels, module ids, counts), the read state and your inbox settings (quiet hours, mutes)",
+      "protection": "plain text",
+      "inBackup": true,
+      "retention": "the last 200 lines; at most 30 mutes (src/notification-center.js); you can empty it with `vsa-idle inbox clear --yes`"
+    },
+    {
+      "name": "library-meta.json",
+      "class": "Private",
+      "location": "data folder",
+      "contents": "your favorite games, own tags, saved filters, the three lists (to play, to finish, to watch) and short notes per game of the games library (public app ids and the text you typed; no account, no login)",
+      "protection": "plain text",
+      "inBackup": true,
+      "retention": "until you remove them; at most 5000 favorites, 32 tags, 16 saved filters, 5000 games per list, 2000 notes of 200 characters (src/library-meta.js)"
+    },
+    {
+      "name": "goals.json",
+      "class": "Private",
+      "location": "data folder",
+      "contents": "hour counters for goals and hour limits per masked label",
+      "protection": "plain text",
+      "inBackup": true,
+      "retention": "kept until you delete it (not cut automatically)"
+    },
+    {
+      "name": "notify-state.json",
+      "class": "Internal",
+      "location": "data folder",
+      "contents": "which notices were already sent",
+      "protection": "plain text",
+      "inBackup": true,
+      "retention": "kept until you delete it (not cut automatically)"
+    },
+    {
+      "name": "account-scope.json",
+      "class": "Private",
+      "location": "data folder",
+      "contents": "which accounts each module may see (opaque module ids)",
+      "protection": "plain text",
+      "inBackup": true,
+      "retention": "kept until you delete it (not cut automatically)"
+    },
+    {
+      "name": "project-group.json",
+      "class": "Internal",
+      "location": "data folder",
+      "contents": "the Steam group link you set and which accounts joined (masked)",
+      "protection": "plain text",
+      "inBackup": false,
+      "retention": "kept until you delete it (not cut automatically)"
+    },
+    {
+      "name": "freegames.json",
+      "class": "Public",
+      "location": "data folder",
+      "contents": "free offers read from the public store list (only if you turned it on)",
+      "protection": "plain text",
+      "inBackup": false,
+      "retention": "replaced at each read"
+    },
+    {
+      "name": "qr-accounts.json",
+      "class": "Private",
+      "location": "Rep4Rep config folder",
+      "contents": "Rep4Rep QR accounts: Steam ids",
+      "protection": "plain text",
+      "inBackup": false,
+      "retention": "kept until you delete it (not cut automatically)"
+    },
+    {
+      "name": "steamprofiles.db",
+      "class": "Private",
+      "location": "Rep4Rep app folder",
+      "contents": "Rep4Rep database (profiles, comments); its session columns are sealed",
+      "protection": "session columns sealed (sessions key)",
+      "inBackup": true,
+      "retention": "kept until you delete it (not cut automatically)"
+    },
+    {
+      "name": "audit-log.jsonl",
+      "class": "Private",
+      "location": "data folder",
+      "contents": "tamper-evident record of security operations (no tokens, no secrets)",
+      "protection": "HMAC chain; plain text",
+      "inBackup": false,
+      "retention": "never cut automatically (it is the evidence); archive it yourself"
+    },
+    {
+      "name": "web-audit.jsonl",
+      "class": "Private",
+      "location": "data folder",
+      "contents": "who did what in the panel: time, user, role, route, status",
+      "protection": "plain text, mode 600",
+      "inBackup": false,
+      "retention": "about 1 MB plus one older file"
+    },
+    {
+      "name": "module-consents.jsonl",
+      "class": "Private",
+      "location": "data folder",
+      "contents": "one receipt per module approval, chained",
+      "protection": "hash chain; plain text",
+      "inBackup": false,
+      "retention": "refuses to grow past 2 MB; archive it yourself"
+    },
+    {
+      "name": "module-approvals.json",
+      "class": "Internal",
+      "location": "data folder",
+      "contents": "hashes of the module files you approved",
+      "protection": "plain text",
+      "inBackup": false,
+      "retention": "kept until you delete it (not cut automatically)"
+    },
+    {
+      "name": "journal.jsonl",
+      "class": "Internal",
+      "location": "data folder",
+      "contents": "write-ahead record of operations that must be undone after a crash",
+      "protection": "plain text",
+      "inBackup": false,
+      "retention": "cut to the last ended transactions at 512 KB"
+    },
+    {
+      "name": "account-ops.jsonl",
+      "class": "Private",
+      "location": "data folder",
+      "contents": "history of account operations by masked label",
+      "protection": "plain text",
+      "inBackup": false,
+      "retention": "kept until you delete it (not cut automatically)"
+    },
+    {
+      "name": "decision-trace.jsonl",
+      "class": "Internal",
+      "location": "data folder",
+      "contents": "why the program decided what it did (masked labels, short text)",
+      "protection": "plain text, mode 600; not evidence",
+      "inBackup": false,
+      "retention": "the newest 500 to 1000 lines"
+    },
+    {
+      "name": "quarantine.json",
+      "class": "Internal",
+      "location": "data folder",
+      "contents": "accounts held back (masked)",
+      "protection": "plain text",
+      "inBackup": false,
+      "retention": "kept until you delete it (not cut automatically)"
+    },
+    {
+      "name": "lockdown.json",
+      "class": "Internal",
+      "location": "data folder",
+      "contents": "the lockdown flag: since, reason, by",
+      "protection": "plain text, mode 600",
+      "inBackup": false,
+      "retention": "until `lockdown release`"
+    },
+    {
+      "name": "lockdown-report.json",
+      "class": "Internal",
+      "location": "data folder",
+      "contents": "what the last lockdown did, per step",
+      "protection": "plain text",
+      "inBackup": false,
+      "retention": "replaced at the next lockdown"
+    },
+    {
+      "name": "clean-room.json",
+      "class": "Internal",
+      "location": "data folder",
+      "contents": "Clean Room flag after a restore",
+      "protection": "plain text, mode 600",
+      "inBackup": false,
+      "retention": "until `clean-room release`"
+    },
+    {
+      "name": "resources.json",
+      "class": "Internal",
+      "location": "data folder",
+      "contents": "the chosen resource profile",
+      "protection": "plain text",
+      "inBackup": false,
+      "retention": "kept until you delete it (not cut automatically)"
+    },
+    {
+      "name": ".service.lock",
+      "class": "Internal",
+      "location": "data folder",
+      "contents": "the process id of the running service, so that a second copy does not start (src/run-lock.js)",
+      "protection": "plain text",
+      "inBackup": false,
+      "retention": "removed when the service stops; a lock of a dead process is taken over"
+    },
+    {
+      "name": "runtime-hardening.json",
+      "class": "Internal",
+      "location": "data folder",
+      "contents": "what the OS enforced around the process at the last start",
+      "protection": "plain text",
+      "inBackup": false,
+      "retention": "replaced at each start"
+    },
+    {
+      "name": "security-baseline.json",
+      "class": "Internal",
+      "location": "data folder",
+      "contents": "the settings and controls you approved as the baseline",
+      "protection": "plain text",
+      "inBackup": false,
+      "retention": "until you approve again"
+    },
+    {
+      "name": "recovery-info.json",
+      "class": "Internal",
+      "location": "data folder",
+      "contents": "date and ids of the keys a recovery file covers (no secret)",
+      "protection": "plain text",
+      "inBackup": false,
+      "retention": "until you make a new recovery file"
+    },
+    {
+      "name": "data-format.json",
+      "class": "Internal",
+      "location": "data folder",
+      "contents": "version of the data format (for migrations)",
+      "protection": "plain text",
+      "inBackup": false,
+      "retention": "updated by a migration"
+    },
+    {
+      "name": "last-update-check.json",
+      "class": "Internal",
+      "location": "data folder",
+      "contents": "result of the last `update-check` (no checksum command)",
+      "protection": "plain text",
+      "inBackup": false,
+      "retention": "replaced at each check"
+    },
+    {
+      "name": "time-state.json",
+      "class": "Internal",
+      "location": "data folder",
+      "contents": "latest wall-clock time seen and the last clock jumps",
+      "protection": "plain text",
+      "inBackup": false,
+      "retention": "the last 20 events"
+    },
+    {
+      "name": "update-high-water.json",
+      "class": "Internal",
+      "location": "data folder",
+      "contents": "newest version that ran here and its manifest date (rollback protection)",
+      "protection": "plain text",
+      "inBackup": false,
+      "retention": "only rises"
+    },
+    {
+      "name": "policy.json",
+      "class": "Internal",
+      "location": "data folder",
+      "contents": "the policy mode of each rule and its revision",
+      "protection": "plain text, mode 600",
+      "inBackup": false,
+      "retention": "older revisions: last 10 in policy-history/"
+    },
+    {
+      "name": "evidence-results.json",
+      "class": "Internal",
+      "location": "data folder",
+      "contents": "your last `evidence verify` results (counts, time, version)",
+      "protection": "plain text",
+      "inBackup": false,
+      "retention": "replaced per claim"
+    },
+    {
+      "name": "config-backups/",
+      "class": "Private",
+      "location": "data folder",
+      "contents": "copies of config.json made before each apply or rollback (a plain secret that was in the file stays plain there)",
+      "protection": "as config.json was",
+      "inBackup": false,
+      "retention": "the last 10"
+    },
+    {
+      "name": "policy-history/",
+      "class": "Internal",
+      "location": "data folder",
+      "contents": "earlier policy revisions",
+      "protection": "plain text",
+      "inBackup": false,
+      "retention": "the last 10"
+    },
+    {
+      "name": "migration-backups/",
+      "class": "Private",
+      "location": "data folder",
+      "contents": "copies of data files taken before a migration",
+      "protection": "as the files were",
+      "inBackup": false,
+      "retention": "the last 3"
+    },
+    {
+      "name": "repair-backups/",
+      "class": "Private",
+      "location": "data folder",
+      "contents": "copies of files changed by db-repair",
+      "protection": "as the files were",
+      "inBackup": false,
+      "retention": "kept until you delete it (not cut automatically)"
+    },
+    {
+      "name": "modules-installed/",
+      "class": "Internal",
+      "location": "data folder",
+      "contents": "module code you added yourself",
+      "protection": "plain text",
+      "inBackup": false,
+      "retention": "until you remove the module"
+    },
+    {
+      "name": "backups/",
+      "class": "Sensitive",
+      "location": "data folder",
+      "contents": "backup files made by `vsa-idle backup` (encrypted with your passphrase)",
+      "protection": "scrypt + AES-256-GCM container",
+      "inBackup": false,
+      "retention": "your setting (autobackup keeps the last N)"
+    },
+    {
+      "name": "update-staging/",
+      "class": "Internal",
+      "location": "data folder",
+      "contents": "temporary folder of the update check",
+      "protection": "plain text",
+      "inBackup": false,
+      "retention": "removed at the end of each check; stale ones after 10 minutes"
+    },
+    {
+      "name": "migration-staging/",
+      "class": "Internal",
+      "location": "data folder",
+      "contents": "temporary folder of a migration",
+      "protection": "plain text",
+      "inBackup": false,
+      "retention": "removed at the end; stale ones after 10 minutes"
+    },
+    {
+      "name": "vsa-keys/",
+      "class": "Secret",
+      "location": "key folder (outside the data folder)",
+      "contents": "the Vault key files (sessions, guard); kept apart from the data on purpose",
+      "protection": "key files, mode 600",
+      "inBackup": false,
+      "retention": "until you rotate; copy it somewhere safe"
+    },
+    {
+      "name": "integrity-manifest.json",
+      "class": "Public",
+      "location": "program folder",
+      "contents": "SHA-256 of every program file",
+      "protection": "plain text",
+      "inBackup": false,
+      "retention": "replaced by each release"
+    },
+    {
+      "name": "release-results.json",
+      "class": "Public",
+      "location": "program folder",
+      "contents": "the maintainer's test summary for this release",
+      "protection": "plain text",
+      "inBackup": false,
+      "retention": "replaced by each release"
+    },
+    {
+      "name": "evidence-claims.json",
+      "class": "Public",
+      "location": "program folder",
+      "contents": "security claims with mechanism, tests and limits",
+      "protection": "plain text",
+      "inBackup": false,
+      "retention": "replaced by each release"
+    },
+    {
+      "name": "security-exceptions.json",
+      "class": "Public",
+      "location": "program folder",
+      "contents": "accepted risks with owner, reason and expiry",
+      "protection": "plain text",
+      "inBackup": false,
+      "retention": "replaced by each release"
+    },
+    {
+      "name": "feature-risks.json",
+      "class": "Public",
+      "location": "program folder",
+      "contents": "feature risk cards",
+      "protection": "plain text",
+      "inBackup": false,
+      "retention": "replaced by each release"
+    },
+    {
+      "name": "package.json",
+      "class": "Public",
+      "location": "program folder",
+      "contents": "program metadata and the data format version",
+      "protection": "plain text",
+      "inBackup": false,
+      "retention": "replaced by each release"
+    },
+    {
+      "name": "package-lock.json",
+      "class": "Public",
+      "location": "program folder",
+      "contents": "exact versions of the dependencies",
+      "protection": "plain text",
+      "inBackup": false,
+      "retention": "replaced by each release"
+    },
+    {
+      "name": "module.json",
+      "class": "Public",
+      "location": "inside each module folder",
+      "contents": "manifest of a module (its name, grants and hosts it asks for)",
+      "protection": "plain text",
+      "inBackup": false,
+      "retention": "as the module ships"
+    },
+    {
+      "name": "artwork/",
+      "class": "Private",
+      "location": "data folder",
+      "contents": "game header pictures (<appid>.jpg) and profile pictures of your accounts (avatar-<hash>.jpg), downloaded once from the Steam CDN and served by the panel; only when web.artwork is on",
+      "protection": "plain picture files; the hash is public profile data",
+      "inBackup": false,
+      "retention": "kept until you delete the folder (a cache: fetched again when missing)"
+    },
+    {
+      "name": "data-inventory.json",
+      "class": "Public",
+      "location": "program folder",
+      "contents": "every file the program writes, its class, protection, backup and retention",
+      "protection": "plain text",
+      "inBackup": false,
+      "retention": "replaced by each release"
+    },
+    {
+      "name": "data-flows.json",
+      "class": "Public",
+      "location": "program folder",
+      "contents": "where data goes, why, and how to turn it off",
+      "protection": "plain text",
+      "inBackup": false,
+      "retention": "replaced by each release"
+    },
+    {
+      "name": "privacy-changes.json",
+      "class": "Public",
+      "location": "program folder",
+      "contents": "what each version added in storage, connections, permissions and retention",
+      "protection": "plain text",
+      "inBackup": false,
+      "retention": "replaced by each release"
+    },
+    {
+      "name": "modules/",
+      "class": "Private",
+      "location": "data folder",
+      "contents": "one folder per module with the files that module writes (history, caches, settings); a module sees only its own folder",
+      "protection": "plain files, mode 600, written by the module inside its sandbox",
+      "inBackup": false,
+      "retention": "set by each module; kept until you delete the folder"
+    },
+    {
+      "name": "recovery-drill.json",
+      "class": "Internal",
+      "location": "data folder",
+      "contents": "dates and pass/fail of recovery drills (no password, no file names)",
+      "protection": "plain text, mode 600",
+      "inBackup": false,
+      "retention": "the last 10 drills"
+    },
+    {
+      "name": "vulnerability-db.json",
+      "class": "Public",
+      "location": "data folder",
+      "contents": "an advisory file (OSV format) that you imported, with the import time",
+      "protection": "plain text, mode 600",
+      "inBackup": false,
+      "retention": "until you import a newer file or delete it"
+    },
+    {
+      "name": "file-roots.json",
+      "class": "Private",
+      "location": "data folder",
+      "contents": "the names and folders you chose to let modules read (File Access Broker): save-game or library folders",
+      "protection": "plain text, mode 600; a module cannot change it",
+      "inBackup": false,
+      "retention": "until you remove a folder (vsa-idle file-root remove)"
+    },
+    {
+      "name": "destinations.json",
+      "class": "Secret",
+      "location": "data folder",
+      "contents": "the destinations you added for modules to deliver signed messages to: a name, the host name, the allowed events and the address itself (an address can hold a token)",
+      "protection": "the address is sealed with the vault key (sessions); mode 600; a module cannot read or change it and only sees the name and the events",
+      "inBackup": false,
+      "retention": "until you remove the destination (vsa-idle destination remove)"
+    }
+  ]
+}

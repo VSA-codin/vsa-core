@@ -1,0 +1,211 @@
+{
+  "note": "Data flow map (spec 12.25): where data goes, why, what class it is, what you consented to and how to turn it off. Hosts listed here are the only internet addresses this program or its modules contact; a test compares the list with the hosts named in the source.",
+  "flows": [
+    {
+      "id": "steam-signin",
+      "source": "your Steam login (typed, QR, or saved refresh token)",
+      "component": "steam client library (src/steam.js, src/qr-login.js)",
+      "destination": "Steam servers",
+      "purpose": "sign in and stay signed in",
+      "dataClass": "Secret (the token)",
+      "consent": "you add an account",
+      "canDisable": "remove the account (`forget`, `quarantine`)"
+    },
+    {
+      "id": "steam-idle",
+      "source": "list of games to play",
+      "component": "idler (src/idler.js)",
+      "destination": "Steam servers",
+      "purpose": "show the account as playing",
+      "dataClass": "Private",
+      "consent": "you choose the games and turn it on",
+      "canDisable": "stop the account or pause it"
+    },
+    {
+      "id": "steam-farm",
+      "source": "owned games and badge pages",
+      "component": "farm (src/farm.js)",
+      "destination": "steamcommunity.com",
+      "purpose": "find games with card drops left",
+      "dataClass": "Private",
+      "consent": "farming is off by default (farm.enabled)",
+      "canDisable": "set farm.enabled false",
+      "hosts": [
+        "steamcommunity.com"
+      ]
+    },
+    {
+      "id": "game-pictures",
+      "source": "game ids",
+      "component": "artwork (src/artwork.js)",
+      "destination": "shared.fastly.steamstatic.com or cdn.cloudflare.steamstatic.com",
+      "purpose": "game header pictures for the panel",
+      "dataClass": "Public",
+      "consent": "only when web.artwork is on (default on); pictures are fetched when the panel shows them",
+      "canDisable": "set web.artwork false, or Strict Offline (pictures stay empty)",
+      "hosts": [
+        "shared.fastly.steamstatic.com",
+        "cdn.cloudflare.steamstatic.com"
+      ]
+    },
+    {
+      "id": "free-games",
+      "source": "nothing about you (an anonymous GET)",
+      "component": "freegames (src/freegames.js)",
+      "destination": "store.steampowered.com",
+      "purpose": "list of free offers",
+      "dataClass": "Public",
+      "consent": "off by default (freeGames.enabled)",
+      "canDisable": "set freeGames.enabled false",
+      "hosts": [
+        "store.steampowered.com"
+      ]
+    },
+    {
+      "id": "chat-messages",
+      "source": "short status messages, optionally the encrypted backup",
+      "component": "notify (src/notify.js)",
+      "destination": "api.telegram.org",
+      "purpose": "tell you about drops, expiry, disk, backups",
+      "dataClass": "Private (the encrypted backup is Sensitive)",
+      "consent": "off by default; you enter the bot token and chat id; the backup needs notify.telegram.sendBackup",
+      "canDisable": "set notify.telegram.enabled and sendBackup false; the policy rule external-reports-off reports it",
+      "hosts": [
+        "api.telegram.org"
+      ]
+    },
+    {
+      "id": "module-broker",
+      "source": "only the parameters the module's endpoint allows (a game id, a search word)",
+      "component": "network broker (src/network-broker.js)",
+      "destination": "api.steampowered.com, store.steampowered.com, steamcommunity.com (market price)",
+      "purpose": "data for modules such as news, store explorer, card market",
+      "dataClass": "Public (the question can show what you look at)",
+      "consent": "a module needs a host grant from you",
+      "canDisable": "do not grant the host; Strict Offline blocks the broker",
+      "hosts": [
+        "api.steampowered.com",
+        "store.steampowered.com",
+        "steamcommunity.com"
+      ]
+    },
+    {
+      "id": "rep4rep",
+      "source": "comments to Steam profiles",
+      "component": "rep4rep (src/rep4rep.js)",
+      "destination": "steamcommunity.com and the Rep4Rep service",
+      "purpose": "the built-in Rep4Rep comment bot",
+      "dataClass": "Private",
+      "consent": "you switch it on in the panel",
+      "canDisable": "switch it off in the panel"
+    },
+    {
+      "id": "project-group",
+      "source": "a join request for chosen accounts",
+      "component": "project-group (src/project-group.js)",
+      "destination": "steamcommunity.com",
+      "purpose": "join the project's Steam group",
+      "dataClass": "Private",
+      "consent": "only when you pick accounts and press Join",
+      "canDisable": "do not use it"
+    },
+    {
+      "id": "panel",
+      "source": "panel pages and actions",
+      "component": "web server (src/web/server.js)",
+      "destination": "your browser, on this machine (127.0.0.1) unless you changed the host",
+      "purpose": "control the program",
+      "dataClass": "Private",
+      "consent": "you sign in",
+      "canDisable": "set web.enabled false"
+    },
+    {
+      "id": "api",
+      "source": "read-only views of status and stats",
+      "component": "api (src/api-v1.js)",
+      "destination": "a program on this machine holding an API token",
+      "purpose": "let your own tools read status",
+      "dataClass": "Private",
+      "consent": "you make a token",
+      "canDisable": "revoke the token; the API is off without one"
+    },
+    {
+      "id": "modules-ipc",
+      "source": "opaque ids and read-only views",
+      "component": "capabilities (src/capabilities.js)",
+      "destination": "a module process on this machine (sandboxed)",
+      "purpose": "modules show their pages",
+      "dataClass": "Private (no logins, no tokens)",
+      "consent": "you approve each module version",
+      "canDisable": "remove the module; set isolateModules to false to start none"
+    },
+    {
+      "id": "backup-local",
+      "source": "your data files",
+      "component": "backup (src/backup.js)",
+      "destination": "a file on this machine",
+      "purpose": "backup you can restore",
+      "dataClass": "Sensitive (encrypted)",
+      "consent": "you run it or switch on autobackup",
+      "canDisable": "do not run it; backup.auto false"
+    },
+    {
+      "id": "deploy-install",
+      "source": "package list",
+      "component": "deploy.sh: npm ci",
+      "destination": "registry.npmjs.org (only during an install or update, never while the service runs)",
+      "purpose": "install the dependencies of a release",
+      "dataClass": "Public",
+      "consent": "you run deploy.sh",
+      "canDisable": "use an offline copy of node_modules; the update check itself uses no network",
+      "hosts": [
+        "registry.npmjs.org"
+      ]
+    },
+    {
+      "id": "update-check",
+      "source": "a zip you give it",
+      "component": "airgap-update (src/airgap-update.js)",
+      "destination": "nothing (reads a local file)",
+      "purpose": "check a release before you install it",
+      "dataClass": "Public",
+      "consent": "you run `update-check`",
+      "canDisable": "nothing to disable: it makes no connection"
+    },
+    {
+      "id": "avatars",
+      "source": "picture hashes of your accounts (public profile data)",
+      "component": "avatars (src/avatars.js)",
+      "destination": "avatars.fastly.steamstatic.com, avatars.cloudflare.steamstatic.com or avatars.akamai.steamstatic.com",
+      "purpose": "profile pictures in the panel",
+      "dataClass": "Private (the CDN sees your address and the picture hashes of your accounts)",
+      "consent": "only when web.artwork is on (default on); pictures are fetched when the panel shows them",
+      "canDisable": "set web.artwork false, or Strict Offline (pictures stay empty)",
+      "hosts": [
+        "avatars.fastly.steamstatic.com",
+        "avatars.cloudflare.steamstatic.com",
+        "avatars.akamai.steamstatic.com"
+      ]
+    },
+    {
+      "id": "notify-channels",
+      "source": "the same masked text Telegram gets (masked account names, counts, hours)",
+      "component": "notification channels (src/notify-channels.js)",
+      "destination": "the address YOU set in notify.channels.<ntfy|discord|webhook>.url; there is no built-in address",
+      "purpose": "your own alerts on another service",
+      "dataClass": "Private",
+      "consent": "you set the address and turn the channel on (off by default); you choose which kinds of messages",
+      "canDisable": "set enabled to false or remove the entry; Strict Offline turns every channel off"
+    },
+    {
+      "id": "module-destinations",
+      "source": "a signed JSON message (at most 8 KB) that a bundled module built from the declared fields of an event, for example Local Integration Bridge",
+      "component": "destination broker (src/destination-broker.js)",
+      "destination": "the address YOU add with `vsa-idle destination add`; there is no built-in address",
+      "purpose": "your own script or service receives events you chose",
+      "dataClass": "Private",
+      "consent": "you add the destination and the events it may receive, you grant the module \"deliver\", and you switch the integration on (all off by default)",
+      "canDisable": "`vsa-idle destination remove NAME`, revoke \"deliver\", switch the integration off, or Strict Offline (nothing is sent)"
+    }
+  ]
+}

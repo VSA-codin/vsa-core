@@ -1,0 +1,16 @@
+# Owner: VSA
+# Discord: ._vsa
+# GitHub: https://github.com/VSA-codin
+# vsa-idle-recover - starts vsa-idle.service again when systemd has given up on it (too many restarts in an hour).
+# Started every 10 minutes by vsa-idle-recover.timer. Does nothing while the service runs, and leaves it alone when it
+# stopped because Steam no longer accepts the saved login (exit code 78: sign in again with "vsa-idle login").
+#
+# Install as root:  copy both files to /etc/systemd/system/, then
+#   systemctl daemon-reload && systemctl enable --now vsa-idle-recover.timer
+
+[Unit]
+Description=vsa-idle recover after systemd gave up
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'systemctl is-failed --quiet vsa-idle.service || exit 0; [ "$(systemctl show -p ExecMainStatus --value vsa-idle.service)" = "78" ] && exit 0; systemctl reset-failed vsa-idle.service; systemctl start vsa-idle.service'

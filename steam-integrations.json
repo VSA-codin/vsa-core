@@ -1,0 +1,283 @@
+{
+  "note": "Every Steam address or library path the program uses (spec 12.37). 'verification' is only what the project's own notes support: verified-live / partly-verified-live / not-verified-live / not-checked-here. A test fails when a Steam host in the code is missing here or a number below differs from the code.",
+  "enums": {
+    "verification": [
+      "verified-live",
+      "partly-verified-live",
+      "not-verified-live",
+      "not-checked-here"
+    ]
+  },
+  "integrations": [
+    {
+      "id": "steam-sign-in",
+      "kind": "library",
+      "host": "Steam connection servers (chosen by the steam-user library)",
+      "endpoint": "Steam client protocol (not an HTTP address)",
+      "method": "library call",
+      "reads": [
+        "sign-in result",
+        "refresh token",
+        "account state"
+      ],
+      "purpose": "sign in and stay signed in",
+      "dataClass": "Secret (the token)",
+      "frequency": "at start and after a disconnect",
+      "timeoutMs": null,
+      "limits": "reconnect back-off in src/idler.js; the program does not raise the rate to get around Steam limits",
+      "parser": "steam-user library",
+      "parserVersion": null,
+      "verification": "not-checked-here",
+      "verificationNote": "behaviour is defined by the third-party library; the program only reacts to its events"
+    },
+    {
+      "id": "steam-play",
+      "kind": "library",
+      "host": "Steam connection servers (steam-user library)",
+      "endpoint": "Steam client protocol (not an HTTP address)",
+      "method": "library call",
+      "reads": [
+        "owned apps list (cached by the library)"
+      ],
+      "purpose": "show the account as playing chosen games",
+      "dataClass": "Private",
+      "frequency": "at each rotation or farm plan",
+      "timeoutMs": null,
+      "limits": "batch size and rotation hours from config",
+      "parser": "steam-user library",
+      "parserVersion": null,
+      "verification": "not-checked-here",
+      "verificationNote": "library-defined"
+    },
+    {
+      "id": "steam-web-session",
+      "kind": "library",
+      "host": "steamcommunity.com (cookies given by the steam-user library)",
+      "endpoint": "webSession event",
+      "method": "library call",
+      "reads": [
+        "web session cookies (kept in memory, never written)"
+      ],
+      "purpose": "allow reading the badge page",
+      "dataClass": "Secret (in memory only)",
+      "frequency": "after sign-in and when the session expires",
+      "timeoutMs": null,
+      "limits": "a refused new session is not repeated in a tight loop (WEB_SESSION_RETRY_MS in src/idler.js)",
+      "parser": "steam-user library",
+      "parserVersion": null,
+      "verification": "not-checked-here",
+      "verificationNote": "library-defined"
+    },
+    {
+      "id": "badges-page",
+      "kind": "http",
+      "host": "steamcommunity.com",
+      "endpoint": "/profiles/<steamid>/badges/?l=english&p=N (a redirect to /id/<name>/badges/ is followed once)",
+      "method": "GET",
+      "reads": [
+        "appid",
+        "'N card drops remaining' / 'No card drops remaining' text",
+        "hours on record"
+      ],
+      "purpose": "find games with card drops left",
+      "dataClass": "Private (needs the web session)",
+      "frequency": "at each farm plan; pages are read one second apart",
+      "timeoutMs": 20000,
+      "limits": "at most 40 pages per reading; 1000 ms between pages; a 401/403 asks for a new web session; any other status is an error",
+      "parser": "src/badges.js parseBadgesPage",
+      "parserVersion": 1,
+      "verification": "partly-verified-live",
+      "verificationNote": "the row layout and the 'No card drops remaining' wording were seen on a live page (28 Nov 2026, as noted in src/badges.js); the wording for a game WITH drops and the hours text are not confirmed live",
+      "unknownShape": "a page without rows or with unreadable drops text is reported as a failed reading (data unknown), never as zero drops"
+    },
+    {
+      "id": "free-games",
+      "kind": "http",
+      "host": "store.steampowered.com",
+      "endpoint": "/api/featuredcategories?cc=us&l=english",
+      "method": "GET",
+      "reads": [
+        "specials.items[].id",
+        "name",
+        "discount_percent",
+        "discount_expiration"
+      ],
+      "purpose": "list of 100% off offers",
+      "dataClass": "Public",
+      "frequency": "at most every 6 hours",
+      "timeoutMs": 20000,
+      "limits": "6 MB answer limit; 40 games; HTTP 429 postpones; redirects refused",
+      "parser": "src/freegames.js parseSpecials",
+      "parserVersion": 1,
+      "verification": "not-verified-live",
+      "verificationNote": "src/freegames.js says the author could not reach the live store when writing it",
+      "unknownShape": "an answer without a specials list is reported as 'unexpected answer', never as an empty list"
+    },
+    {
+      "id": "game-artwork",
+      "kind": "http",
+      "host": "shared.fastly.steamstatic.com, cdn.cloudflare.steamstatic.com",
+      "endpoint": "/store_item_assets/steam/apps/<appid>/header.jpg and /steam/apps/<appid>/header.jpg",
+      "method": "GET",
+      "reads": [
+        "a JPEG (checked by its first bytes and size)"
+      ],
+      "purpose": "game header pictures in the panel",
+      "dataClass": "Public",
+      "frequency": "once per game, then cached; a miss is not retried for 6 hours",
+      "timeoutMs": 10000,
+      "limits": "400 KB per picture; 4 at a time",
+      "parser": "src/artwork.js isJpeg",
+      "parserVersion": null,
+      "verification": "not-verified-live",
+      "verificationNote": "src/artwork.js says the addresses come from the author's knowledge and were not fetched when written",
+      "unknownShape": "a picture that is not a JPEG of plausible size is dropped; the game keeps its letter tile"
+    },
+    {
+      "id": "avatars",
+      "kind": "http",
+      "host": "avatars.fastly.steamstatic.com, avatars.akamai.steamstatic.com, avatars.cloudflare.steamstatic.com",
+      "endpoint": "/<hash>_medium.jpg",
+      "method": "GET",
+      "reads": [
+        "a JPEG (checked by its first bytes and size)"
+      ],
+      "purpose": "profile pictures in the panel",
+      "dataClass": "Private (the CDN sees which pictures are asked for)",
+      "frequency": "once per picture hash, then cached; a miss is not retried for 6 hours",
+      "timeoutMs": 10000,
+      "limits": "100 KB per picture; 200 cached files",
+      "parser": "src/avatars.js isJpeg",
+      "parserVersion": null,
+      "verification": "not-verified-live",
+      "verificationNote": "not checked against live servers in this project's notes",
+      "unknownShape": "an invalid picture is dropped; the panel shows a letter circle"
+    },
+    {
+      "id": "group-join",
+      "kind": "library",
+      "host": "steamcommunity.com",
+      "endpoint": "group page (read once) and the join request made by the steam-community library",
+      "method": "GET and library call",
+      "reads": [
+        "the group ID from the group page",
+        "the public profile of each account (to check the join worked)"
+      ],
+      "purpose": "join the project's Steam group when you press Join",
+      "dataClass": "Private",
+      "frequency": "only when you press Join",
+      "timeoutMs": null,
+      "limits": "50 accounts per call (MAX_ACCOUNTS_PER_CALL)",
+      "parser": "src/project-group.js",
+      "parserVersion": null,
+      "verification": "not-checked-here",
+      "verificationNote": "not itemized further in this registry"
+    },
+    {
+      "id": "broker-news.app",
+      "kind": "http",
+      "catalog": "news.app",
+      "host": "api.steampowered.com",
+      "endpoint": "/ISteamNews/GetNewsForApp/v2/",
+      "method": "GET",
+      "reads": [
+        "appnews"
+      ],
+      "purpose": "data for modules, only through the network broker",
+      "dataClass": "Public",
+      "frequency": "on request of a module; spacing, cache and 429 pause per endpoint in CATALOG",
+      "timeoutMs": 10000,
+      "limits": "see CATALOG in src/network-broker.js (size, spacing, cache, pause after HTTP 429)",
+      "parser": "src/network-broker.js check()",
+      "parserVersion": null,
+      "verification": "not-verified-live",
+      "verificationNote": "the broker checks the content type and the shape; an answer of another shape is refused",
+      "unknownShape": "an answer of another shape is refused with an error, not passed on as empty data"
+    },
+    {
+      "id": "broker-store.search",
+      "kind": "http",
+      "catalog": "store.search",
+      "host": "store.steampowered.com",
+      "endpoint": "/api/storesearch/",
+      "method": "GET",
+      "reads": [
+        "items"
+      ],
+      "purpose": "data for modules, only through the network broker",
+      "dataClass": "Public",
+      "frequency": "on request of a module; spacing, cache and 429 pause per endpoint in CATALOG",
+      "timeoutMs": 10000,
+      "limits": "see CATALOG in src/network-broker.js (size, spacing, cache, pause after HTTP 429)",
+      "parser": "src/network-broker.js check()",
+      "parserVersion": null,
+      "verification": "not-verified-live",
+      "verificationNote": "the broker checks the content type and the shape; an answer of another shape is refused",
+      "unknownShape": "an answer of another shape is refused with an error, not passed on as empty data"
+    },
+    {
+      "id": "broker-store.details",
+      "kind": "http",
+      "catalog": "store.details",
+      "host": "store.steampowered.com",
+      "endpoint": "/api/appdetails",
+      "method": "GET",
+      "reads": [
+        "the app data object"
+      ],
+      "purpose": "data for modules, only through the network broker",
+      "dataClass": "Public",
+      "frequency": "on request of a module; spacing, cache and 429 pause per endpoint in CATALOG",
+      "timeoutMs": 10000,
+      "limits": "see CATALOG in src/network-broker.js (size, spacing, cache, pause after HTTP 429)",
+      "parser": "src/network-broker.js check()",
+      "parserVersion": null,
+      "verification": "not-verified-live",
+      "verificationNote": "the broker checks the content type and the shape; an answer of another shape is refused",
+      "unknownShape": "an answer of another shape is refused with an error, not passed on as empty data"
+    },
+    {
+      "id": "broker-store.reviews",
+      "kind": "http",
+      "catalog": "store.reviews",
+      "host": "store.steampowered.com",
+      "endpoint": "/appreviews/{appid}",
+      "method": "GET",
+      "reads": [
+        "the review summary counts and the newest public reviews of one game (author data is dropped by the module)"
+      ],
+      "purpose": "data for modules, only through the network broker",
+      "dataClass": "Public",
+      "frequency": "on request of a module; spacing, cache and 429 pause per endpoint in CATALOG",
+      "timeoutMs": 10000,
+      "limits": "see CATALOG in src/network-broker.js (size, spacing, cache, pause after HTTP 429)",
+      "parser": "src/network-broker.js check()",
+      "parserVersion": null,
+      "verification": "not-verified-live",
+      "verificationNote": "never called against live Steam; the broker checks the content type and that the answer has a query_summary object; the Review Pulse parser follows the documented shape and its tests use invented fixtures",
+      "unknownShape": "an answer of another shape is refused with an error, not passed on as empty data"
+    },
+    {
+      "id": "broker-market.priceoverview",
+      "kind": "http",
+      "catalog": "market.priceoverview",
+      "host": "steamcommunity.com",
+      "endpoint": "/market/priceoverview/",
+      "method": "GET",
+      "reads": [
+        "success",
+        "prices as text"
+      ],
+      "purpose": "data for modules, only through the network broker",
+      "dataClass": "Public",
+      "frequency": "on request of a module; spacing, cache and 429 pause per endpoint in CATALOG",
+      "timeoutMs": 10000,
+      "limits": "see CATALOG in src/network-broker.js (size, spacing, cache, pause after HTTP 429)",
+      "parser": "src/network-broker.js check()",
+      "parserVersion": null,
+      "verification": "not-verified-live",
+      "verificationNote": "the broker checks the content type and the shape; an answer of another shape is refused",
+      "unknownShape": "an answer of another shape is refused with an error, not passed on as empty data"
+    }
+  ]
+}

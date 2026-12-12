@@ -1,0 +1,667 @@
+{
+  "note": "Privacy changes by version (spec 12.25). Itemized from 0.63.0 on; earlier versions are in CHANGELOG.md but were not itemized in this form. 'none' for a new connection means the version added no internet address.",
+  "versions": [
+    {
+      "version": "0.63.0",
+      "changes": [
+        {
+          "kind": "new-storage",
+          "text": "last-update-check.json and a temporary update-staging/ folder (removed at the end of each check)"
+        },
+        {
+          "kind": "new-connection",
+          "text": "none: update-check reads a local file only"
+        }
+      ]
+    },
+    {
+      "version": "0.64.0",
+      "changes": [
+        {
+          "kind": "new-storage",
+          "text": "data-format.json, migration-backups/ (copies of data files before a migration, last 3) and a temporary migration-staging/"
+        },
+        {
+          "kind": "new-connection",
+          "text": "none"
+        }
+      ]
+    },
+    {
+      "version": "0.65.0",
+      "changes": [
+        {
+          "kind": "new-storage",
+          "text": "repair-backups/ (copies of files changed by db-repair)"
+        },
+        {
+          "kind": "new-connection",
+          "text": "none"
+        }
+      ]
+    },
+    {
+      "version": "0.66.0",
+      "changes": [
+        {
+          "kind": "new-storage",
+          "text": "account-keys.json (sealed per-account keys) and account-scope.json (which accounts each module may see)"
+        },
+        {
+          "kind": "new-permission",
+          "text": "a module can be limited to chosen accounts; the default for outside modules is still all accounts (EXC-007)"
+        },
+        {
+          "kind": "new-connection",
+          "text": "none"
+        }
+      ]
+    },
+    {
+      "version": "0.67.0",
+      "changes": [
+        {
+          "kind": "new-storage",
+          "text": "security-exceptions.json and feature-risks.json in the program folder (no user data)"
+        },
+        {
+          "kind": "new-connection",
+          "text": "none"
+        }
+      ]
+    },
+    {
+      "version": "0.68.0",
+      "changes": [
+        {
+          "kind": "new-storage",
+          "text": "config-backups/ (the last 10 copies of config.json, which can hold a plain secret if the file did) and decision-trace.jsonl (masked labels, short text)"
+        },
+        {
+          "kind": "retention",
+          "text": "decision trace keeps the newest 500 to 1000 lines"
+        },
+        {
+          "kind": "new-connection",
+          "text": "none"
+        }
+      ]
+    },
+    {
+      "version": "0.69.0",
+      "changes": [
+        {
+          "kind": "new-storage",
+          "text": "policy.json and policy-history/ (the last 10 revisions)"
+        },
+        {
+          "kind": "new-connection",
+          "text": "none"
+        }
+      ]
+    },
+    {
+      "version": "0.70.0",
+      "changes": [
+        {
+          "kind": "new-storage",
+          "text": "time-state.json (latest time seen, last 20 clock jumps) and update-high-water.json (newest version that ran and its manifest date)"
+        },
+        {
+          "kind": "new-connection",
+          "text": "none"
+        }
+      ]
+    },
+    {
+      "version": "0.71.0",
+      "changes": [
+        {
+          "kind": "new-storage",
+          "text": "evidence-results.json (your verify results), attestation-key.json only if you create a signing key, release-results.json and evidence-claims.json in the program folder"
+        },
+        {
+          "kind": "new-data",
+          "text": "an optional state report you write to a file yourself; it holds no secrets and no logins"
+        },
+        {
+          "kind": "new-connection",
+          "text": "none"
+        }
+      ]
+    },
+    {
+      "version": "0.72.0",
+      "changes": [
+        {
+          "kind": "new-storage",
+          "text": "data-inventory.json, data-flows.json and privacy-changes.json in the program folder (no user data)"
+        },
+        {
+          "kind": "new-connection",
+          "text": "none"
+        }
+      ]
+    },
+    {
+      "version": "0.73.0",
+      "changes": [
+        {
+          "kind": "new-data",
+          "text": "scan-secrets, support-bundle and uninstall export write only where you point them (a folder you name); the support bundle replaces logins, SteamIDs, IPs and tokens and is never sent"
+        },
+        {
+          "kind": "new-storage",
+          "text": "nothing new is kept by the program; uninstall remove deletes items you choose"
+        },
+        {
+          "kind": "new-connection",
+          "text": "none"
+        }
+      ]
+    },
+    {
+      "version": "0.74.0",
+      "changes": [
+        {
+          "kind": "new-connection",
+          "text": "none: this version only adds tests that the panel loads nothing from outside hosts"
+        }
+      ]
+    },
+    {
+      "version": "0.75.0",
+      "changes": [
+        {
+          "kind": "new-storage",
+          "text": "recovery-drill.json (dates and pass/fail of trial restores; no password, no file names); drills use a temporary folder that is deleted at the end"
+        },
+        {
+          "kind": "new-connection",
+          "text": "none"
+        }
+      ]
+    },
+    {
+      "version": "0.76.0",
+      "changes": [
+        {
+          "kind": "new-storage",
+          "text": "none (steam-integrations.json is a shipped list, not a data file)"
+        },
+        {
+          "kind": "new-connection",
+          "text": "none: the registry only describes the connections that already exist"
+        }
+      ]
+    },
+    {
+      "version": "0.77.0",
+      "changes": [
+        {
+          "kind": "new-storage",
+          "text": "none (health is kept in memory and shown in the account status)"
+        },
+        {
+          "kind": "new-connection",
+          "text": "none"
+        }
+      ]
+    },
+    {
+      "version": "0.78.0",
+      "changes": [
+        {
+          "kind": "new-storage",
+          "text": "vulnerability-db.json (an advisory file you imported yourself, plain text, mode 600)"
+        },
+        {
+          "kind": "new-connection",
+          "text": "none: the vulnerability check, SBOM, licenses and module conflicts read local files only"
+        }
+      ]
+    },
+    {
+      "version": "0.79.0",
+      "changes": [
+        {
+          "kind": "new-storage",
+          "text": "none"
+        },
+        {
+          "kind": "new-connection",
+          "text": "none"
+        }
+      ]
+    },
+    {
+      "version": "0.80.0",
+      "changes": [
+        {
+          "kind": "new-storage",
+          "text": "none (scorecard results are kept in the existing evidence-results.json)"
+        },
+        {
+          "kind": "new-connection",
+          "text": "none: the scorecard, profiles and compatibility report read local files and send nothing"
+        }
+      ]
+    },
+    {
+      "version": "0.81.0",
+      "changes": [
+        {
+          "kind": "new-storage",
+          "text": "none (contract results use the existing evidence-results.json)"
+        },
+        {
+          "kind": "new-connection",
+          "text": "none"
+        }
+      ]
+    },
+    {
+      "version": "0.82.0",
+      "changes": [
+        {
+          "kind": "new-storage",
+          "text": "none in the data folder (release-log.json is part of the release, not user data)"
+        },
+        {
+          "kind": "new-connection",
+          "text": "none: building and verifying a release works on local files only"
+        }
+      ]
+    },
+    {
+      "version": "0.83.0",
+      "changes": [
+        {
+          "kind": "new-storage",
+          "text": "none (the lab and the isolation check keep no files; the lab uses made-up values and a temporary folder it removes)"
+        },
+        {
+          "kind": "new-connection",
+          "text": "none"
+        }
+      ]
+    },
+    {
+      "version": "0.84.0",
+      "changes": [
+        {
+          "kind": "new-storage",
+          "text": "none"
+        },
+        {
+          "kind": "new-connection",
+          "text": "none: the simulator and the matrix read module folders and run nothing"
+        }
+      ]
+    },
+    {
+      "version": "0.85.0",
+      "changes": [
+        {
+          "kind": "new-storage",
+          "text": "none"
+        },
+        {
+          "kind": "new-connection",
+          "text": "none"
+        }
+      ]
+    },
+    {
+      "version": "0.86.0",
+      "changes": [
+        {
+          "kind": "new-storage",
+          "text": "farm-history.json (data folder, mode 600): readings of the badge page and changes of drops left per masked account label; app ids and counts only; last 100 readings and 300 changes per account; included in backups; removed by Forget account"
+        },
+        {
+          "kind": "new-connection",
+          "text": "no new address: \"check now\" reads the same Steam badge page the farm already reads, but it adds reads on top of the regular recheck: at most one per 5 minutes and 6 per hour per account"
+        }
+      ]
+    },
+    {
+      "version": "0.87.0",
+      "changes": [
+        {
+          "kind": "new-storage",
+          "text": "none new (the channel addresses live in config.json, sealed with the other config secrets)"
+        },
+        {
+          "kind": "new-connection",
+          "text": "optional: ntfy, a Discord webhook or a general webhook, ONLY to an address you write in config.json (notify.channels.*.url); off by default; no built-in address; the text is the same masked text the Telegram messages carry; Strict Offline turns it off"
+        }
+      ]
+    },
+    {
+      "version": "0.88.0",
+      "changes": [
+        {
+          "kind": "new-storage",
+          "text": "none (the event bus, the cache, the delivery history and the file broker work in memory only)"
+        },
+        {
+          "kind": "new-connection",
+          "text": "none new (the retry sends the same message again to the address you already set, at most twice)"
+        }
+      ]
+    },
+    {
+      "version": "0.89.0",
+      "changes": [
+        {
+          "kind": "new-storage",
+          "text": "library-meta.json in the data folder: your favorite games, own tags and saved filters (public app ids and names you typed; no account or login); included in backups"
+        },
+        {
+          "kind": "new-connection",
+          "text": "none new"
+        }
+      ]
+    },
+    {
+      "version": "0.90.0",
+      "changes": [
+        {
+          "kind": "new-storage",
+          "text": "none (the labs work in memory and a throw-away temp folder that is removed)"
+        },
+        {
+          "kind": "new-connection",
+          "text": "none new (the labs send nothing)"
+        }
+      ]
+    },
+    {
+      "version": "0.91.0",
+      "changes": [
+        {
+          "kind": "new-storage",
+          "text": "Account Diary: the notes you write are added to the module's own events.jsonl (account id, category, your text); Rotation Presets: assignments (target and preset id) in the module's presets.json; both stay in the data folder and are included in backups"
+        },
+        {
+          "kind": "new-connection",
+          "text": "none new"
+        }
+      ]
+    },
+    {
+      "version": "0.92.0",
+      "changes": [
+        {
+          "kind": "new-storage",
+          "text": "Resource History also stores the memory and CPU time of the VSA Core process, the use of the data disk and the container memory (numbers only) in its samples file; Stats Studio stores your dashboards (dashboards.json); Card Market Watch stores collections, a daily price summary and an alert log; News Watch stores filters, groups, reminders and a change history; Store Explorer stores collections, a pasted wishlist of public AppIDs, deal rules and price observations (watch.json). All stay in the modules' data folders and are included in backups"
+        },
+        {
+          "kind": "new-connection",
+          "text": "none new (the new capability resourceRead reads this machine only; the market, news and store modules keep their existing fixed hosts and limits)"
+        }
+      ]
+    },
+    {
+      "version": "0.93.0",
+      "changes": [
+        {
+          "kind": "new-storage",
+          "text": "none new (panel views for data stored since 0.91.0 and 0.92.0)"
+        },
+        {
+          "kind": "new-connection",
+          "text": "none new"
+        }
+      ]
+    },
+    {
+      "version": "0.94.0",
+      "changes": [
+        {
+          "kind": "new-storage",
+          "text": "notification-inbox.json in the data folder (short plain-text lines from fixed templates with masked account labels, read state and inbox settings; last 200 lines) and module-manifest-history.json (per module: when its version, hash, needs, granted capabilities or declared hosts changed); both included in backups; Rotation Presets stores imported preset packs as ordinary presets"
+        },
+        {
+          "kind": "new-connection",
+          "text": "none new (the inbox sends outward only through the notification channels you already configured, and only for the priority you choose)"
+        }
+      ]
+    },
+    {
+      "version": "0.95.0",
+      "changes": [
+        {
+          "kind": "new-storage",
+          "text": "rep4rep-history.json in the data folder (per finished Rep4Rep pass: time, duration and per masked account label the counts of posted, submitted, refused and failed comments; no Steam IDs, names or comment text; last 100 passes; in backups) and, for the optional Rotation Intelligence module only, rotation-intel.json in the module's own data folder (your schedules and exclusion rules); the shared metadata cache is memory only"
+        },
+        {
+          "kind": "new-connection",
+          "text": "none new"
+        }
+      ]
+    },
+    {
+      "version": "0.96.0",
+      "changes": [
+        {
+          "kind": "new-storage",
+          "text": "library-meta.json (already in the data folder and in backups) now also holds the three game lists (to play, to finish, to watch) and short notes per game you type yourself; only app ids and your own text, no account or login"
+        },
+        {
+          "kind": "new-connection",
+          "text": "none new"
+        }
+      ]
+    },
+    {
+      "version": "0.97.0",
+      "changes": [
+        {
+          "kind": "new-storage",
+          "text": "three optional modules, each with its own folder inside the module data folder, nothing until you enable one: Badge Planner (badge-planner.json and history.jsonl: card counts, prices, booster entries and notes you type or import, with their source and time; no account or login), Farm Intelligence (samples.jsonl and labels.json: farming readings, account status changes and host memory/load figures as VSA Core read them, masked account labels, kept 90 days) and Game Hub (game-hub.json and cache.json: AppIDs, your own tags, notes, entries and collections, and the public store and news data of the games you refresh, per country and language). The module data folders are not part of `vsa-idle backup` (it saves only the listed main data files), so copy them yourself if you want to keep them"
+        },
+        {
+          "kind": "new-connection",
+          "text": "Game Hub, only when you press Refresh for one game: store.steampowered.com (store.details: the game id, a country code and a language) and api.steampowered.com (news.app: the game id and a post count), through the Network Broker. Badge Planner and Farm Intelligence make no connection"
+        }
+      ]
+    },
+    {
+      "version": "0.98.0",
+      "changes": [
+        {
+          "kind": "new-storage",
+          "text": "two optional modules, each with its own folder inside the module data folder, nothing until you enable one: DLC & Ownership Tracker (dlc-tracker.json and history.jsonl: the AppIDs, PackageIDs, names, notes and \"owned\" answers you type or import, with their source and time) and Inventory Manager (inventory.json and history.jsonl: items, quantities, prices with their source and date, and notes you type or import; SteamID numbers and profile links are removed before anything is stored). The module data folders are not part of `vsa-idle backup`, so copy them yourself if you want to keep them"
+        },
+        {
+          "kind": "new-connection",
+          "text": "none: DLC & Ownership Tracker and Inventory Manager make no connection and have no capability"
+        }
+      ]
+    },
+    {
+      "version": "0.99.0",
+      "changes": [
+        {
+          "kind": "new-storage",
+          "text": "thirteen optional modules, each with its own folder inside the module data folder, nothing until you enable one: Achievement Tracker, Hosting Advisor (samples of the program's own memory and CPU use, every 5 minutes), Workflow Studio, Game Save Manager (snapshots of files from folders you chose, optionally sealed with your passphrase), Game Storage Manager (file names, sizes and dates from folders you chose; names that look like secrets are counted, never kept), Knowledge Base (your notes; secrets are refused; optionally sealed), Community Game Database (datasets you import and the public keys you add), Reports Studio (reports you made, after redaction), Review Pulse (review counts and the newest public reviews of games you watch, without author data), Steam Deck & Linux Explorer, Workshop Watch, Local Integration Bridge (integration settings, a signing secret per integration, history) and Fleet Manager (your register, device key hashes, configuration snapshots without secret-looking values). Also `file-roots.json` in the data folder (the folders you chose with `vsa-idle file-root add`), and Game Hub keeps a play status per game. The module data folders and file-roots.json are not part of `vsa-idle backup`, so copy them yourself if you want to keep them"
+        },
+        {
+          "kind": "new-connection",
+          "text": "two of the new modules, Review Pulse (store.steampowered.com, /appreviews/{appid}) and Steam Deck & Linux Explorer (store.steampowered.com, /api/appdetails), read public Steam store data through the Network Broker, one game at a time, only when you press Refresh in the panel; they send the game id, a language and a country code and nothing about you or an account. The other eleven new modules make no connection. Delivery of messages to other programs does not exist in this version"
+        }
+      ]
+    },
+    {
+      "version": "0.100.0",
+      "changes": [
+        {
+          "kind": "new-storage",
+          "text": "`vsa-idle module create`, `module pack` and `module verify-pack` write only into the folders you name on the command line (a new project, a zip with its provenance and signature files, an extracted copy). Nothing is added to the data folder. A package check that is not extracted uses a temporary folder and deletes it"
+        },
+        {
+          "kind": "new-connection",
+          "text": "none: no new connection. The new commands read and write local files only; nothing is fetched, uploaded or sent, and module code is not run by `module pack` or `module verify-pack`"
+        }
+      ]
+    },
+    {
+      "version": "0.101.0",
+      "changes": [
+        {
+          "kind": "new-storage",
+          "text": "destinations.json (destinations you add yourself; the address is sealed with the vault key)"
+        },
+        {
+          "kind": "new-connection",
+          "text": "none by default: a connection to an address YOU add with `vsa-idle destination add` is made only for a module you granted \"deliver\" and only for the events you allowed; Strict Offline blocks it"
+        }
+      ]
+    },
+    {
+      "version": "0.101.1",
+      "changes": [
+        {
+          "kind": "new-storage",
+          "text": "none"
+        },
+        {
+          "kind": "new-connection",
+          "text": "none"
+        }
+      ]
+    },
+    {
+      "version": "0.102.0",
+      "changes": [
+        {
+          "kind": "new-storage",
+          "text": "none new: the Rotation Presets module keeps its time windows in its own data folder"
+        },
+        {
+          "kind": "new-connection",
+          "text": "none"
+        }
+      ]
+    },
+    {
+      "version": "0.102.1",
+      "changes": [
+        {
+          "kind": "new-storage",
+          "text": "none"
+        },
+        {
+          "kind": "new-connection",
+          "text": "none"
+        }
+      ]
+    },
+    {
+      "version": "0.102.2",
+      "changes": [
+        {
+          "kind": "new-storage",
+          "text": "none"
+        },
+        {
+          "kind": "new-connection",
+          "text": "none"
+        }
+      ]
+    },
+    {
+      "version": "0.102.3",
+      "changes": [
+        {
+          "kind": "new-storage",
+          "text": "none"
+        },
+        {
+          "kind": "new-connection",
+          "text": "none"
+        }
+      ]
+    },
+    {
+      "version": "0.102.4",
+      "changes": [
+        {
+          "kind": "new-storage",
+          "text": "none"
+        },
+        {
+          "kind": "new-connection",
+          "text": "none"
+        }
+      ]
+    },
+    {
+      "version": "0.102.5",
+      "changes": [
+        {
+          "kind": "new-storage",
+          "text": "none"
+        },
+        {
+          "kind": "new-connection",
+          "text": "none"
+        }
+      ]
+    },
+    {
+      "version": "0.102.6",
+      "changes": [
+        {
+          "kind": "new-storage",
+          "text": "none"
+        },
+        {
+          "kind": "new-connection",
+          "text": "none"
+        }
+      ]
+    },
+    {
+      "version": "0.102.7",
+      "changes": [
+        {
+          "kind": "new-storage",
+          "text": "none"
+        },
+        {
+          "kind": "new-connection",
+          "text": "none"
+        }
+      ]
+    },
+    {
+      "version": "0.103.0",
+      "changes": [
+        {
+          "kind": "new-storage",
+          "text": "none"
+        },
+        {
+          "kind": "new-connection",
+          "text": "none"
+        }
+      ]
+    },
+    {
+      "version": "1.0.0",
+      "changes": [
+        {
+          "kind": "new-storage",
+          "text": "none"
+        },
+        {
+          "kind": "new-connection",
+          "text": "none"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+# Owner: VSA
+# Discord: ._vsa
+# GitHub: https://github.com/VSA-codin
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24, 26]
+    name: checks (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run check
+      - run: npm test
+      - name: Refuse to build with secrets tracked in git
+        run: |
+          if git ls-files | grep -E '(^|/)(config\.json|tokens\.json|state\.json|web-token|web-auth\.json|stats\.json|steamprofiles\.db.*|steam-2fa\.json|steam-passwords\.json|\.env)$'; then
+            echo "Secret or runtime file is tracked by git" >&2
+            exit 1
+          fi
+      - name: Dependency audit gate
+        # Fails on any high or critical advisory that has no reviewed, unexpired entry in audit-allowlist.json.
+        run: node scripts/audit-gate.js
+
+  # One job per operating system and architecture. Windows and macOS are "experimental": the module sandbox (bubblewrap) exists only on Linux, and
+  # some tests need it, so a failure there is shown but does not stop the build. What each job proves is written in the log of the run; nothing here
+  # declares a platform supported (that is a decision in docs/SUPPORTED-PLATFORMS.md, backed by a recorded run in release-attestations.json).
+  platforms:
+    name: platform (${{ matrix.label }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    continue-on-error: ${{ matrix.experimental }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { label: linux-x64, os: ubuntu-latest, experimental: false }
+          - { label: linux-arm64, os: ubuntu-24.04-arm, experimental: true }
+          - { label: windows-x64, os: windows-latest, experimental: true }
+          - { label: macos-arm64, os: macos-latest, experimental: true }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run check
+      - name: Platform smoke test (fresh data folder, no network, no real keys)
+        run: node scripts/platform-smoke.js
+      - run: npm test

@@ -1,0 +1,29 @@
+{
+  "note": "Reviewed exceptions for scripts/audit-gate.js. Each one needs a reason, a reviewer and an expiry (at most 120 days). The reasons are the maintainer's reading of how the code is used, not a proof.",
+  "allow": [
+    {
+      "id": "GHSA-rp65-9cf3-cjxr",
+      "package": "nth-check (cheerio, via steamcommunity 3.50.3, R4R bot only)",
+      "reason": "ReDoS needs an attacker-chosen CSS selector. steamcommunity uses fixed selectors of its own on pages from steamcommunity.com; nothing from the panel or the network reaches a selector.",
+      "reviewedBy": "maintainer",
+      "reviewed": "2026-11-30",
+      "expires": "2027-02-28"
+    },
+    {
+      "id": "GHSA-p6mc-m468-83gw",
+      "package": "lodash.pick (cheerio, via steamcommunity, R4R bot only)",
+      "reason": "Prototype pollution needs an attacker-chosen property path passed to pick(). cheerio calls it with its own fixed option names; no user or network data selects the paths.",
+      "reviewedBy": "maintainer",
+      "reviewed": "2026-11-30",
+      "expires": "2027-02-28"
+    },
+    {
+      "id": "GHSA-w3rx-r6r6-pgpr",
+      "package": "image-size (steamcommunity, R4R bot only)",
+      "reason": "The ICNS parser loops on a crafted image file. image-size is only called for avatar uploads (setupProfile / uploadAvatar), which the bot never calls; it only posts comments and reads pages.",
+      "reviewedBy": "maintainer",
+      "reviewed": "2026-11-30",
+      "expires": "2027-02-28"
+    }
+  ]
+}

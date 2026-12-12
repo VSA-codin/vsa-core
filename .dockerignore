@@ -1,0 +1,23 @@
+# Owner: VSA
+# Discord: ._vsa
+# GitHub: https://github.com/VSA-codin
+node_modules
+.git
+test
+r4r/test
+r4r/docs
+r4r/deploy
+r4r/.github
+docs
+extras
+deploy
+*.md
+config.json
+tokens.json
+state.json
+web-token
+web-auth.json
+stats.json
+.env
+.env.*
+twofa/test

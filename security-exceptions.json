@@ -1,0 +1,235 @@
+{
+  "note": "Security exceptions registry (spec 12.21). An exception is a place where VSA Core knowingly does less than its own rule, or accepts a known advisory. Each has a reason, an owner, a component, versions, a risk reading in words (no numeric 'security score'), compensating limits, a review date and an expiry. An expired exception fails 'npm run check' and the test suite until it is reviewed again or fixed. The risk readings are the maintainer's, not a measurement.",
+  "exceptions": [
+    {
+      "id": "EXC-001",
+      "kind": "dependency-advisory",
+      "source": "GHSA-RP65-9CF3-CJXR",
+      "title": "nth-check: inefficient regular expression (ReDoS)",
+      "component": "nth-check, reached through cheerio and steamcommunity (built-in Rep4Rep bot only)",
+      "versions": {
+        "from": "0.31.0",
+        "to": null
+      },
+      "reason": "ReDoS needs an attacker-chosen CSS selector. steamcommunity uses fixed selectors of its own on pages from steamcommunity.com; nothing from the panel or the network reaches a selector.",
+      "owner": "maintainer",
+      "risk": {
+        "level": "low",
+        "impact": "a crafted page could make one parse slow; the bot would stall, not leak data",
+        "likelihood": "needs steamcommunity.com itself to serve a hostile selector-triggering page; no input of ours selects the pattern"
+      },
+      "compensating": [
+        "the library is used only by the built-in Rep4Rep bot",
+        "no panel or API input reaches a selector",
+        "a stalled bot does not affect idling"
+      ],
+      "reviewed": "2026-11-30",
+      "reviewBy": "2027-01-30",
+      "expires": "2027-02-28"
+    },
+    {
+      "id": "EXC-002",
+      "kind": "dependency-advisory",
+      "source": "GHSA-P6MC-M468-83GW",
+      "title": "lodash.pick: prototype pollution",
+      "component": "lodash.pick, reached through cheerio and steamcommunity (built-in Rep4Rep bot only)",
+      "versions": {
+        "from": "0.31.0",
+        "to": null
+      },
+      "reason": "Prototype pollution needs an attacker-chosen property path passed to pick(). cheerio calls it with its own fixed option names; no user or network data selects the paths.",
+      "owner": "maintainer",
+      "risk": {
+        "level": "low",
+        "impact": "if reached, objects inside the bot process could gain unexpected properties",
+        "likelihood": "no data we or Steam control selects the property paths"
+      },
+      "compensating": [
+        "used only by the built-in Rep4Rep bot",
+        "fixed option names only",
+        "the bot runs with the same limits as the rest of the service (no extra rights)"
+      ],
+      "reviewed": "2026-11-30",
+      "reviewBy": "2027-01-30",
+      "expires": "2027-02-28"
+    },
+    {
+      "id": "EXC-003",
+      "kind": "dependency-advisory",
+      "source": "GHSA-W3RX-R6R6-PGPR",
+      "title": "image-size: ICNS parser infinite loop",
+      "component": "image-size, reached through steamcommunity (built-in Rep4Rep bot only)",
+      "versions": {
+        "from": "0.31.0",
+        "to": null
+      },
+      "reason": "The ICNS parser loops on a crafted image file. image-size is only called for avatar uploads (setupProfile / uploadAvatar), which the bot never calls; it only posts comments and reads pages.",
+      "owner": "maintainer",
+      "risk": {
+        "level": "low",
+        "impact": "a hung loop would stall the process that runs it",
+        "likelihood": "the function that calls it is never called by this program"
+      },
+      "compensating": [
+        "the avatar upload calls are not used (a test forbids profile edits)",
+        "no image from outside is ever parsed"
+      ],
+      "reviewed": "2026-11-30",
+      "reviewBy": "2027-01-30",
+      "expires": "2027-02-28"
+    },
+    {
+      "id": "EXC-004",
+      "kind": "design-limit",
+      "title": "Panel and engine run in one process",
+      "component": "src/web/server.js and the engine (control plane seam, src/control-plane.js)",
+      "versions": {
+        "from": "0.62.0",
+        "to": null
+      },
+      "reason": "The panel reaches the engine only through a checked interface (docs/CONTROL-PLANE.md), but there is no operating-system boundary: an uncaught error or a flaw that runs code in the panel runs it with the engine's rights.",
+      "owner": "maintainer",
+      "risk": {
+        "level": "medium",
+        "impact": "a code-execution flaw in the panel would reach tokens in memory and the Vault key",
+        "likelihood": "the panel listens on localhost by default, needs a sign-in, and has had no such flaw found; this is not a measurement"
+      },
+      "compensating": [
+        "the panel listens on 127.0.0.1 by default and needs a user name and password",
+        "arguments are validated and answers cleaned of token-shaped values at the seam",
+        "web hardening tests (headers, CSRF, rate limits)",
+        "Lockdown and Safe Mode can stop modules and risky actions"
+      ],
+      "reviewed": "2026-12-01",
+      "reviewBy": "2027-01-31",
+      "expires": "2027-03-01"
+    },
+    {
+      "id": "EXC-005",
+      "kind": "design-limit",
+      "title": "Integrity manifest is not signed",
+      "component": "integrity-manifest.json, src/integrity.js, src/airgap-update.js",
+      "versions": {
+        "from": "0.55.0",
+        "to": null
+      },
+      "reason": "The manifest and a release zip come from the same place, so a matching manifest proves the files are complete and consistent, not who made them. Signed releases (TUF-style roles) are not built.",
+      "owner": "maintainer",
+      "risk": {
+        "level": "medium",
+        "impact": "a replaced release with a matching manifest would pass the checks",
+        "likelihood": "needs the release channel or the machine itself to be controlled by an attacker"
+      },
+      "compensating": [
+        "update-check shows the SHA-256 and compares it with a checksum you got from another channel (--sha256)",
+        "deploy.sh can pin that checksum (VSA_EXPECT_SHA256)",
+        "an installed copy is compared against its manifest at start and every 10 minutes"
+      ],
+      "reviewed": "2026-12-01",
+      "reviewBy": "2027-01-31",
+      "expires": "2027-03-01"
+    },
+    {
+      "id": "EXC-006",
+      "kind": "design-limit",
+      "title": "No AppArmor profile and no cgroup memory/CPU limits on the VPS",
+      "component": "deploy/systemd/vsa-idle.service, host hardening (src/host-hardening.js)",
+      "versions": {
+        "from": "0.60.0",
+        "to": null
+      },
+      "reason": "doctor reports the AppArmor profile, memory limit and CPU limit as 'Not applied' on the running service. The unit file has the other restrictions; the memory limit is a commented option and no AppArmor profile is shipped.",
+      "owner": "maintainer",
+      "risk": {
+        "level": "medium",
+        "impact": "a runaway or compromised process is not capped by the kernel and has no mandatory-access-control profile",
+        "likelihood": "not estimated; depends on other flaws"
+      },
+      "compensating": [
+        "runs as a non-root user with no-new-privileges (checked by 'vsa-idle hardening')",
+        "modules run in a sandbox (bubblewrap self-test passed on the server)",
+        "the resource governor holds NEW work under load"
+      ],
+      "reviewed": "2026-12-01",
+      "reviewBy": "2027-01-31",
+      "expires": "2027-03-01"
+    },
+    {
+      "id": "EXC-007",
+      "kind": "design-limit",
+      "title": "Modules from outside see all accounts by default",
+      "component": "src/account-scope.js (communityDefault), src/capabilities.js",
+      "versions": {
+        "from": "0.66.0",
+        "to": null
+      },
+      "reason": "communityDefault is 'all' so that no module that works today stops working. A module from outside gets only three read-only views with its own opaque ids and neutral labels, but without an explicit list it gets them for every account.",
+      "owner": "maintainer",
+      "risk": {
+        "level": "low",
+        "impact": "an approved outside module can read farm progress and online status of every account (no login, token, cookie or SteamID)",
+        "likelihood": "needs you to approve such a module"
+      },
+      "compensating": [
+        "every module needs your explicit approval",
+        "'vsa-idle scope default none' makes new outside modules see nothing until accounts are chosen",
+        "outside modules have no network and no secrets"
+      ],
+      "reviewed": "2026-12-01",
+      "reviewBy": "2027-01-31",
+      "expires": "2027-03-01"
+    },
+    {
+      "id": "EXC-008",
+      "kind": "design-limit",
+      "title": "A rewritten package-lock.json is a note, not a difference, on an installed copy",
+      "component": "src/integrity.js (lockRewritten)",
+      "versions": {
+        "from": "0.64.1",
+        "to": null
+      },
+      "reason": "Installs made with an older deploy.sh ran npm install, which rewrites the lock file. The installed copy tolerates a changed lock (reported as lockRewritten); a release examined by update-check is still compared in full.",
+      "owner": "maintainer",
+      "risk": {
+        "level": "low",
+        "impact": "a hand-edited lock file on an installed copy is not flagged as a failure",
+        "likelihood": "the lock is only read by npm at install time, not at run time"
+      },
+      "compensating": [
+        "deploy.sh now installs with npm ci, which does not rewrite the lock",
+        "the note is still reported in the integrity result",
+        "the release itself is compared with the lock included"
+      ],
+      "reviewed": "2026-12-01",
+      "reviewBy": "2027-01-31",
+      "expires": "2027-03-01"
+    },
+    {
+      "id": "EXC-009",
+      "kind": "design-limit",
+      "title": "The module kit can load a module's own code in the command-line process",
+      "component": "src/module-kit.js (check --run)",
+      "versions": {
+        "from": "0.81.0",
+        "to": null
+      },
+      "reason": "An author needs to try a module against invented accounts without a system sandbox. `vsa-idle module-kit check FOLDER --run` loads the entry file of the folder the author names, in the same process as the command. It is never used by the service, the panel or the module host, and it is skipped when the manifest scan blocks the module.",
+      "owner": "maintainer",
+      "risk": {
+        "level": "medium",
+        "impact": "code in the folder you name runs with the rights of the user who types the command",
+        "likelihood": "only when you add --run on a folder you chose; nothing starts it by itself"
+      },
+      "compensating": [
+        "--run is required; without it only the manifest is read",
+        "a module with a blocking scan finding is not run (a test checks that its code is not executed)",
+        "the kit gives the module invented accounts only and no real capability",
+        "the result says it is NOT the system sandbox and that escape tests were NOT RUN",
+        "a test (guarantees) allows a computed require in this one file and no other"
+      ],
+      "reviewed": "2026-12-02",
+      "reviewBy": "2027-02-28",
+      "expires": "2027-04-30"
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "note": "Security claims (spec 12.22, 12.60). Each claim names the mechanism that enforces it, the tests that exercise it and what it does NOT cover. A claim is a statement about this program's code and its tests, not a certificate of safety. A test checks that every named file exists.",
+  "claims": [
+    {
+      "id": "modules-no-tokens", "claim": "Modules cannot read tokens, sessions, Guard secrets or logins.",
+      "mechanism": [{ "file": "src/capabilities.js", "what": "a module gets only opaque ids and read-only views; no capability returns a token, session, Guard secret or login" }, { "file": "src/module-host.js", "what": "the module runs in its own process; its only channel is the checked message protocol" }],
+      "tests": ["capabilities-boundary.test.js", "capabilities-readonly.test.js", "guarantees.test.js"],
+      "limits": ["a module still sees what its read-only grants show (game names, counts); outside modules see all accounts unless a scope is set (EXC-007)", "the Node permission model has known gaps; the system sandbox (bubblewrap) is the stronger layer and is needed for modules from outside"]
+    },
+    {
+      "id": "modules-no-network", "claim": "A module has no network except through the broker and only for hosts you granted.",
+      "mechanism": [{ "file": "src/network-broker.js", "what": "fixed endpoints per host, checked parameters, size and content limits, rate and breaker limits" }, { "file": "src/sandbox-provider.js", "what": "bubblewrap runs outside modules without a network namespace" }],
+      "tests": ["network-broker.test.js", "sandbox-provider.test.js"],
+      "limits": ["without the system sandbox only the Node permission model applies", "the broker reaches only the hosts listed in its code"]
+    },
+    {
+      "id": "secrets-sealed", "claim": "Tokens, Guard secrets and secrets in config.json are stored sealed (AES-256-GCM) with keys kept outside the data folder.",
+      "mechanism": [{ "file": "src/vault.js", "what": "envelope with the place the secret belongs to as authenticated data; keys in a separate folder" }, { "file": "src/config-secrets.js", "what": "seals the Telegram token and the backup passphrase inside config.json" }],
+      "tests": ["vault.test.js", "vault-secrets.test.js", "vault-tools.test.js"],
+      "limits": ["someone who holds the key folder and the data folder opens everything", "values are in memory in plain form while the program runs"]
+    },
+    {
+      "id": "audit-tamper-evident", "claim": "A changed, removed or reordered line in the middle of the audit log shows up on verification.",
+      "mechanism": [{ "file": "src/audit-log.js", "what": "numbered lines chained with HMAC (SHA-256 without the key), checkpoints, optional anchor" }],
+      "tests": ["audit-log.test.js"],
+      "limits": ["cutting lines off the END, or replacing the whole file together with the key, needs an anchor kept elsewhere to be seen", "the host administrator can always change local state"]
+    },
+    {
+      "id": "update-never-runs-code", "claim": "The update check never runs code from the release, and nothing installs automatically.",
+      "mechanism": [{ "file": "src/airgap-update.js", "what": "strict zip reader, manifest and version checks, source files only compiled (vm.Script), staging removed" }, { "file": "src/zip-read.js", "what": "refuses links, paths leaving the folder and inconsistent sizes" }],
+      "tests": ["airgap-update.test.js", "guarantees.test.js"],
+      "limits": ["the manifest is not signed: it proves the release is complete and consistent, not who made it", "you compare the SHA-256 with a source you trust"]
+    },
+    {
+      "id": "config-apply-safe", "claim": "A config change is validated, copied, written atomically, read back and can be rolled back.",
+      "mechanism": [{ "file": "src/config-preview.js", "what": "validate, copy to config-backups, atomic write, read-back check, rollback" }, { "file": "src/atomic-write.js", "what": "temporary file, fsync, rename, directory fsync" }],
+      "tests": ["config-preview.test.js", "config-store.test.js"],
+      "limits": ["a running service reads config.json only at start", "the folder config-backups is not part of the backup"]
+    },
+    {
+      "id": "integrity-detects-change", "claim": "A changed, added or missing program file is detected against the manifest of the installed version.",
+      "mechanism": [{ "file": "src/integrity.js", "what": "SHA-256 of every program file against integrity-manifest.json" }],
+      "tests": ["integrity.test.js"],
+      "limits": ["the manifest is not signed, so someone who controls the machine can change both the files and the manifest"]
+    },
+    {
+      "id": "panel-local-only", "claim": "The web panel does not listen on a public address without TLS or an explicit risk acceptance.",
+      "mechanism": [{ "file": "src/config.js", "what": "the config validator refuses a non-local host over plain HTTP" }, { "file": "src/policy-engine.js", "what": "the policy rule panel-local-only" }],
+      "tests": ["web-hardening.test.js", "web-tls.test.js", "policy-engine.test.js"],
+      "limits": ["checked from the config; it does not scan which ports are really open on the host"]
+    },
+    {
+      "id": "outside-modules-sandboxed", "claim": "Modules from outside start only where the system sandbox passed its self-test.",
+      "mechanism": [{ "file": "src/sandbox-provider.js", "what": "detects bubblewrap and runs a self-test (no network, own process view, no home folder)" }, { "file": "src/module-host.js", "what": "refuses to start an outside module without a supported sandbox" }],
+      "tests": ["sandbox-provider.test.js", "module-host.test.js"],
+      "limits": ["a kernel or bubblewrap flaw would defeat it", "on a host without a supported sandbox, outside modules stay off"]
+    },
+    {
+      "id": "backups-encrypted", "claim": "A backup file is encrypted with your passphrase and is not sent anywhere unless you turned that on.",
+      "mechanism": [{ "file": "src/backup.js", "what": "scrypt + AES-256-GCM container; secrets files are included only sealed" }, { "file": "src/policy-engine.js", "what": "the rule external-reports-off" }],
+      "tests": ["backup-v2.test.js", "backup-telegram.test.js"],
+      "limits": ["a weak passphrase is a weak backup", "copies made earlier are not removed by anything here"]
+    },
+    {
+      "id": "account-isolation", "claim": "A module sees only the accounts chosen for it, under opaque ids.",
+      "mechanism": [{ "file": "src/account-scope.js", "what": "per-module account list read at each request" }, { "file": "src/capabilities.js", "what": "every view is filtered in the main process" }],
+      "tests": ["account-isolation.test.js"],
+      "limits": ["one process, not an operating-system boundary between modules", "the default for outside modules is all accounts (EXC-007)"]
+    },
+    {
+      "id": "repairs-reversible", "claim": "Journaled operations (restore, update staging, migration, repair) are put back after a crash or a failure.",
+      "mechanism": [{ "file": "src/journal.js", "what": "write-ahead journal with begin/step/commit/fail and recovery handlers" }, { "file": "src/repair-planner.js", "what": "copies before change, steps journaled, rollback on failure" }],
+      "tests": ["journal.test.js", "repair-planner.test.js", "migration-engine.test.js"],
+      "limits": ["an undo cannot restore what a power cut destroyed outside the journaled files", "not run against real data on your server yet"]
+    }
+  ]
+}

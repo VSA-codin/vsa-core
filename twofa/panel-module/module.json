@@ -1,0 +1,15 @@
+{
+  "id": "twofa",
+  "title": "2FA",
+  "version": "2.0.0",
+  "entry": "server.js",
+  "view": "view.js",
+  "needs": [
+    "twofa"
+  ],
+  "sandbox": {
+    "read": [],
+    "write": []
+  },
+  "author": "VSA (Discord: ._vsa, GitHub: https://github.com/VSA-codin)"
+}

@@ -1,0 +1,29 @@
+# Owner: VSA
+# Discord: ._vsa
+# GitHub: https://github.com/VSA-codin
+node_modules/
+# runtime data and secrets: never commit these
+config.json
+tokens.json
+state.json
+stats.json
+notify-state.json
+goals.json
+web-token
+web-auth.json
+steam-2fa.json
+steam-passwords.json
+relogin-attempts.json
+steamprofiles.db*
+*.vsabak
+backups/
+artwork/
+.env
+.env.*
+*.log
+# local files
+*.zip
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
