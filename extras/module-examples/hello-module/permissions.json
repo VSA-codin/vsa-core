@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "sdk": 1,
+  "needs": [],
+  "why": {},
+  "network": {
+    "hosts": [],
+    "endpoints": [],
+    "reason": ""
+  },
+  "sandbox": {
+    "read": [],
+    "write": [],
+    "data": false
+  }
+}

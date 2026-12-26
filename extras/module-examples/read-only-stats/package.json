@@ -1,0 +1,10 @@
+{
+  "name": "read-only-stats",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Level 2: shows pseudonymous account status and weekly online minutes.",
+  "scripts": {
+    "test": "node test/module.test.js && node test/example.test.js"
+  }
+}

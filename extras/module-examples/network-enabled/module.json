@@ -1,0 +1,31 @@
+{
+  "id": "network-enabled",
+  "title": "Network-enabled Example",
+  "version": "0.1.0",
+  "author": "VSA Core examples",
+  "description": "Level 4: one Network Broker endpoint for one declared host.",
+  "license": "MIT",
+  "sdk": 1,
+  "core": {
+    "min": "0.100.0"
+  },
+  "entry": "server.js",
+  "view": "view.js",
+  "needs": [
+    "network"
+  ],
+  "sandbox": {
+    "read": [],
+    "write": [],
+    "data": false
+  },
+  "network": {
+    "hosts": [
+      "store.steampowered.com"
+    ],
+    "reason": "Public store details of one game, only when you press Refresh.",
+    "endpoints": [
+      "store.details"
+    ]
+  }
+}

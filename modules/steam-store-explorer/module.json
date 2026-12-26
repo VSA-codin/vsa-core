@@ -1,0 +1,28 @@
+{
+  "id": "steam-store-explorer",
+  "title": "Store Explorer",
+  "version": "1.0.0",
+  "author": "VSA Core",
+  "entry": "server.js",
+  "view": "view.js",
+  "needs": [
+    "network"
+  ],
+  "sandbox": {
+    "read": [
+      "../_shared"
+    ],
+    "write": [],
+    "data": true
+  },
+  "network": {
+    "hosts": [
+      "store.steampowered.com"
+    ],
+    "reason": "Store details of games: app names, prices, tags (public Steam Store pages).",
+    "endpoints": [
+      "store.search",
+      "store.details"
+    ]
+  }
+}

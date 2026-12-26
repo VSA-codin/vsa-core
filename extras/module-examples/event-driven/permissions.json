@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "sdk": 1,
+  "needs": [
+    "events"
+  ],
+  "why": {
+    "events": "publish three public event types (30 a minute) and read recent public events; nothing is pushed into a module"
+  },
+  "network": {
+    "hosts": [],
+    "endpoints": [],
+    "reason": ""
+  },
+  "sandbox": {
+    "read": [],
+    "write": [],
+    "data": false
+  }
+}

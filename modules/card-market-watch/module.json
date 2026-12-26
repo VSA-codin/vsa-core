@@ -1,0 +1,28 @@
+{
+  "id": "card-market-watch",
+  "title": "Card Market",
+  "version": "1.0.0",
+  "author": "VSA Core",
+  "entry": "server.js",
+  "view": "view.js",
+  "needs": [
+    "network",
+    "events"
+  ],
+  "sandbox": {
+    "read": [
+      "../_shared"
+    ],
+    "write": [],
+    "data": true
+  },
+  "network": {
+    "hosts": [
+      "steamcommunity.com"
+    ],
+    "reason": "Public Steam Community Market prices of trading cards (read only).",
+    "endpoints": [
+      "market.priceoverview"
+    ]
+  }
+}

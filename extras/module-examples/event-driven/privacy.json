@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "module": "event-driven",
+  "version": "0.1.0",
+  "collects": [
+    {
+      "via": "events",
+      "what": "publish three public event types (30 a minute) and read recent public events; nothing is pushed into a module"
+    }
+  ],
+  "storesLocally": false,
+  "files": [],
+  "retention": "nothing is stored",
+  "export": "nothing to export",
+  "deletion": "nothing to delete",
+  "network": [],
+  "sendsData": false,
+  "telemetry": false
+}

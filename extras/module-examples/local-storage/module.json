@@ -1,0 +1,20 @@
+{
+  "id": "local-storage",
+  "title": "Local Storage and Export",
+  "version": "0.1.0",
+  "author": "VSA Core examples",
+  "description": "Level 5: a small local file with export, import and wipe.",
+  "license": "MIT",
+  "sdk": 1,
+  "core": {
+    "min": "0.100.0"
+  },
+  "entry": "server.js",
+  "view": "view.js",
+  "needs": [],
+  "sandbox": {
+    "read": [],
+    "write": [],
+    "data": true
+  }
+}

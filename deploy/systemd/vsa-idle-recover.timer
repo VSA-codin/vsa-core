@@ -1,0 +1,14 @@
+# Owner: VSA
+# Discord: ._vsa
+# GitHub: https://github.com/VSA-codin
+[Unit]
+Description=Check every 10 minutes whether vsa-idle needs to be started again
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=10min
+Persistent=false
+Unit=vsa-idle-recover.service
+
+[Install]
+WantedBy=timers.target

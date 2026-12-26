@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "sdk": 1,
+  "needs": [
+    "accountStatusRead",
+    "statsRead"
+  ],
+  "why": {
+    "accountStatusRead": "pseudonymous status of the accounts (an opaque id and a label, never a login name)",
+    "statsRead": "daily online and game minutes (1 to 90 days)"
+  },
+  "network": {
+    "hosts": [],
+    "endpoints": [],
+    "reason": ""
+  },
+  "sandbox": {
+    "read": [],
+    "write": [],
+    "data": false
+  }
+}

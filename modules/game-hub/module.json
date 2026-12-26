@@ -1,0 +1,30 @@
+{
+  "id": "game-hub",
+  "title": "Game Hub",
+  "version": "1.0.0",
+  "author": "VSA Core",
+  "entry": "server.js",
+  "view": "view.js",
+  "needs": [
+    "network",
+    "events"
+  ],
+  "sandbox": {
+    "read": [
+      "../_shared"
+    ],
+    "write": [],
+    "data": true
+  },
+  "network": {
+    "hosts": [
+      "store.steampowered.com",
+      "api.steampowered.com"
+    ],
+    "reason": "Public store page data and news posts of the games in your catalog, one game at a time, only when you press Refresh.",
+    "endpoints": [
+      "store.details",
+      "news.app"
+    ]
+  }
+}

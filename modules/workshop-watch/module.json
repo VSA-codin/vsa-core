@@ -1,0 +1,10 @@
+{
+  "id": "workshop-watch",
+  "title": "Workshop Watch",
+  "version": "1.0.0",
+  "author": "VSA Core",
+  "entry": "server.js",
+  "view": "view.js",
+  "needs": [],
+  "sandbox": { "read": ["../_shared"], "write": [], "data": true }
+}

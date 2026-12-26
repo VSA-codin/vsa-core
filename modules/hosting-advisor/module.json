@@ -1,0 +1,10 @@
+{
+  "id": "hosting-advisor",
+  "title": "Hosting Advisor",
+  "version": "1.0.0",
+  "author": "VSA Core",
+  "entry": "server.js",
+  "view": "view.js",
+  "needs": ["farmRead", "resourceRead"],
+  "sandbox": { "read": ["../_shared"], "write": [], "data": true }
+}

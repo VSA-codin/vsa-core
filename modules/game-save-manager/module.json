@@ -1,0 +1,10 @@
+{
+  "id": "game-save-manager",
+  "title": "Game Save Manager",
+  "version": "1.0.0",
+  "author": "VSA Core",
+  "entry": "server.js",
+  "view": "view.js",
+  "needs": ["fileRead"],
+  "sandbox": { "read": ["../_shared"], "write": [], "data": true }
+}

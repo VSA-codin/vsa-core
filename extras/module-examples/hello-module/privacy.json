@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "module": "hello-module",
+  "version": "0.1.0",
+  "collects": [],
+  "storesLocally": false,
+  "files": [],
+  "retention": "nothing is stored",
+  "export": "nothing to export",
+  "deletion": "nothing to delete",
+  "network": [],
+  "sendsData": false,
+  "telemetry": false
+}

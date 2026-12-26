@@ -1,0 +1,16 @@
+title = "VSA Core"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "SHA-256 sums of program files; fake secrets that the tests use to check that the program hides them"
+paths = [
+  '''^integrity-manifest\.json$''',
+  '''^test/compat-report\.test\.js$''',
+  '''^test/guard\.test\.js$''',
+  '''^test/config-preview\.test\.js$''',
+  '''^test/control-plane\.test\.js$''',
+  '''^test/recovery-drill\.test\.js$''',
+  '''^test/redact\.test\.js$'''
+]

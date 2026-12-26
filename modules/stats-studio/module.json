@@ -1,0 +1,14 @@
+{
+  "id": "stats-studio",
+  "title": "Stats Studio",
+  "version": "1.0.0",
+  "author": "VSA Core",
+  "entry": "server.js",
+  "view": "view.js",
+  "needs": ["statsRead"],
+  "sandbox": {
+    "read": ["../_shared"],
+    "write": [],
+    "data": true
+  }
+}

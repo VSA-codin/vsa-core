@@ -1,0 +1,416 @@
+{
+  "note": "Incident playbooks (spec 12.62). Order: containment, evidence, diagnosis, recovery, review. Every command is a real vsa-idle command (a test checks). The program guides; it does not run anything for you and cannot tell you who did something.",
+  "phases": [
+    "containment",
+    "evidence",
+    "diagnosis",
+    "recovery",
+    "review"
+  ],
+  "playbooks": [
+    {
+      "id": "token-leak",
+      "title": "Suspected leak of a token (Steam login, panel token or API token)",
+      "signs": "a token was pasted somewhere public, a log or report holds one, or someone else used the panel",
+      "steps": [
+        {
+          "phase": "containment",
+          "do": "Close the panel, the API and the modules and revoke the tokens at once. The audit log is kept.",
+          "command": "lockdown --reason \"suspected token leak\"",
+          "why": "stops anyone who holds a leaked token from using it while you look"
+        },
+        {
+          "phase": "evidence",
+          "do": "Save the audit log before anything is changed.",
+          "command": "audit export audit-before.json",
+          "why": "the chain shows what the program did and when; later steps add lines, so keep this copy first"
+        },
+        {
+          "phase": "evidence",
+          "do": "Check that the log chain is intact.",
+          "command": "audit verify",
+          "why": "a cut or edited log is itself a finding"
+        },
+        {
+          "phase": "diagnosis",
+          "do": "Look for plain-text secrets and crash dumps in the data folder and temporary folders.",
+          "command": "scan-secrets",
+          "why": "finds where a secret was written in the clear"
+        },
+        {
+          "phase": "diagnosis",
+          "do": "List the local API tokens and the panel users.",
+          "command": "api token list",
+          "why": "shows which tokens exist and which were used"
+        },
+        {
+          "phase": "recovery",
+          "do": "Replace the panel token.",
+          "command": "web-token --new",
+          "why": "the old panel token stops working"
+        },
+        {
+          "phase": "recovery",
+          "do": "Revoke every API token that is not yours, then make new ones.",
+          "command": "api token revoke ID",
+          "why": "a revoked token is refused at once"
+        },
+        {
+          "phase": "recovery",
+          "do": "For a leaked Steam login: remove the saved login and sign in again.",
+          "command": "logout ACCOUNT",
+          "why": "deletes the saved refresh token; also change the Steam password and sign out other devices on the Steam site (outside this program)"
+        },
+        {
+          "phase": "review",
+          "do": "Release the lockdown only on this machine, after the steps above.",
+          "command": "lockdown release",
+          "why": "release is refused from the panel on purpose"
+        },
+        {
+          "phase": "review",
+          "do": "Run the doctor and read every warning.",
+          "command": "doctor",
+          "why": "a short check that nothing else is open"
+        }
+      ],
+      "after": "Write down what leaked, where, and when you found it. This program cannot tell you who used a token."
+    },
+    {
+      "id": "panel-takeover",
+      "title": "Someone else used the panel",
+      "signs": "panel actions you did not do, an unknown panel user or session, a changed setting",
+      "steps": [
+        {
+          "phase": "containment",
+          "do": "Lockdown closes the panel and the API.",
+          "command": "lockdown --reason \"panel takeover\"",
+          "why": "nothing can be changed through the panel while you investigate"
+        },
+        {
+          "phase": "evidence",
+          "do": "Save the audit log.",
+          "command": "audit export audit-before.json",
+          "why": "evidence first"
+        },
+        {
+          "phase": "evidence",
+          "do": "Save what the account operation engine recorded.",
+          "command": "ops list 50",
+          "why": "shows operations and who started them"
+        },
+        {
+          "phase": "diagnosis",
+          "do": "List the panel users and their roles.",
+          "command": "web-user list",
+          "why": "an unknown user or a role that is too high is the finding"
+        },
+        {
+          "phase": "diagnosis",
+          "do": "Compare the settings with the ones you approved.",
+          "command": "baseline status",
+          "why": "shows what changed since the last approval"
+        },
+        {
+          "phase": "diagnosis",
+          "do": "Check that the program files are unchanged.",
+          "command": "integrity",
+          "why": "a changed file means the server itself may be compromised: see the malicious-update playbook"
+        },
+        {
+          "phase": "recovery",
+          "do": "Start the clean room: tokens are revoked and the panel login is removed.",
+          "command": "clean-room start --drop-panel-login",
+          "why": "modules you installed stay off until you release them"
+        },
+        {
+          "phase": "recovery",
+          "do": "Make a new panel token.",
+          "command": "web-token --new",
+          "why": "the old one is dead"
+        },
+        {
+          "phase": "review",
+          "do": "Release the clean room after you looked at the modules.",
+          "command": "clean-room release",
+          "why": "only when everything above is understood"
+        },
+        {
+          "phase": "review",
+          "do": "Read the recovery plan for what is still missing.",
+          "command": "recovery-plan",
+          "why": "a check of keys, backups and logins"
+        }
+      ],
+      "after": "If you cannot explain how someone got in, treat the SERVER as taken over, not only the panel."
+    },
+    {
+      "id": "malicious-module",
+      "title": "A module behaves wrongly or may be malicious",
+      "signs": "a module you did not expect, a module asks for more access after an update, odd requests",
+      "steps": [
+        {
+          "phase": "containment",
+          "do": "Take away what the module may do.",
+          "command": "module revoke ID",
+          "why": "a revoked module loses its permissions at once"
+        },
+        {
+          "phase": "containment",
+          "do": "Stop it from starting.",
+          "command": "module disable NAME",
+          "why": "the module is not started again"
+        },
+        {
+          "phase": "evidence",
+          "do": "Save the receipts of what you approved and when.",
+          "command": "module receipts ID",
+          "why": "the consent record of this module"
+        },
+        {
+          "phase": "evidence",
+          "do": "Save the audit log.",
+          "command": "audit export audit-before.json",
+          "why": "evidence first"
+        },
+        {
+          "phase": "diagnosis",
+          "do": "Scan the module again and read every finding.",
+          "command": "module scan NAME",
+          "why": "a scan helps; it is not a proof of safety"
+        },
+        {
+          "phase": "diagnosis",
+          "do": "Look at all manifests together.",
+          "command": "module-conflicts",
+          "why": "finds shared write paths and competing access"
+        },
+        {
+          "phase": "diagnosis",
+          "do": "Check which accounts it could see.",
+          "command": "scope status",
+          "why": "shows account scope per module"
+        },
+        {
+          "phase": "recovery",
+          "do": "Remove the module and its data.",
+          "command": "module remove ID --purge",
+          "why": "only after the evidence steps"
+        },
+        {
+          "phase": "recovery",
+          "do": "If the program does not start cleanly, diagnose without starting anything.",
+          "command": "safe-mode",
+          "why": "starts nothing; shows what is wrong"
+        },
+        {
+          "phase": "review",
+          "do": "Run the checks again.",
+          "command": "doctor",
+          "why": "confirms what is running now"
+        }
+      ],
+      "after": "A module cannot read tokens or Guard secrets by design; the real question is what accounts and data it was allowed to see."
+    },
+    {
+      "id": "backup-damage",
+      "title": "A backup file is damaged or does not open",
+      "signs": "backup-verify fails, a restore stops, the file is smaller than before",
+      "steps": [
+        {
+          "phase": "containment",
+          "do": "Do not restore over live data. Copy the damaged file somewhere safe.",
+          "command": "backup-verify FILE",
+          "why": "reads the file and writes nothing"
+        },
+        {
+          "phase": "evidence",
+          "do": "Keep the file and its size and date as they are.",
+          "command": "status",
+          "why": "shows the data folder and what is there now"
+        },
+        {
+          "phase": "diagnosis",
+          "do": "Try the whole restore in a temporary folder.",
+          "command": "drill FILE",
+          "why": "shows which step fails (password, checksum, content)"
+        },
+        {
+          "phase": "diagnosis",
+          "do": "Check the live data folder for damage.",
+          "command": "db-check",
+          "why": "a damaged live file may be what you should fix first"
+        },
+        {
+          "phase": "recovery",
+          "do": "Make a new backup from the live data now.",
+          "command": "backup --out new-backup.enc",
+          "why": "a new copy while the live data is good"
+        },
+        {
+          "phase": "recovery",
+          "do": "If you need an older backup, test it first, then restore with the service stopped.",
+          "command": "restore FILE",
+          "why": "the old files are kept as .before-restore"
+        },
+        {
+          "phase": "review",
+          "do": "Check what is still missing for each kind of failure.",
+          "command": "recovery-plan",
+          "why": "includes whether a recent backup exists"
+        }
+      ],
+      "after": "Make the drill (vsa-idle drill FILE) part of your routine: a backup that was never opened is a guess."
+    },
+    {
+      "id": "key-loss",
+      "title": "The Vault key is lost or damaged",
+      "signs": "the program says sealed secrets cannot be opened, the key folder is missing",
+      "steps": [
+        {
+          "phase": "containment",
+          "do": "Do not start the service until you know what is lost.",
+          "command": "vault status",
+          "why": "shows where the two keys come from and whether they are safe"
+        },
+        {
+          "phase": "evidence",
+          "do": "Note what the status says, exactly.",
+          "command": "recovery-plan",
+          "why": "lists what you have and what is missing"
+        },
+        {
+          "phase": "diagnosis",
+          "do": "Check a recovery copy of the keys, if you made one.",
+          "command": "vault recovery check FILE",
+          "why": "opens it with its passphrase and writes nothing"
+        },
+        {
+          "phase": "recovery",
+          "do": "Restore the keys from the recovery copy.",
+          "command": "vault recovery restore FILE",
+          "why": "needs the passphrase you chose"
+        },
+        {
+          "phase": "recovery",
+          "do": "If there is no recovery copy: sealed files cannot be opened. Sign in to the accounts again.",
+          "command": "login ACCOUNT",
+          "why": "new tokens are sealed with new keys"
+        },
+        {
+          "phase": "review",
+          "do": "Make a recovery copy now.",
+          "command": "vault recovery create --out recovery-keys.enc",
+          "why": "so the next loss is recoverable"
+        }
+      ],
+      "after": "Without the key or a recovery copy, sealed secrets are gone by design. No one can open them for you."
+    },
+    {
+      "id": "malicious-update",
+      "title": "A release or update looks wrong",
+      "signs": "update-check refuses a zip, files differ from the manifest after an update, odd behaviour right after a deploy",
+      "steps": [
+        {
+          "phase": "containment",
+          "do": "Close the panel, API and modules.",
+          "command": "lockdown --reason \"suspicious update\"",
+          "why": "stops the new code from being used through the network"
+        },
+        {
+          "phase": "evidence",
+          "do": "Save the audit log and the integrity report.",
+          "command": "audit export audit-before.json",
+          "why": "evidence first"
+        },
+        {
+          "phase": "diagnosis",
+          "do": "Compare the program files with the manifest of this version.",
+          "command": "integrity --json",
+          "why": "shows every changed or unexpected file"
+        },
+        {
+          "phase": "diagnosis",
+          "do": "Examine the zip you installed (or a fresh copy) before using it again.",
+          "command": "update-check FILE.zip",
+          "why": "hash, structure, manifest, rollback and downgrade checks; it makes no connection"
+        },
+        {
+          "phase": "diagnosis",
+          "do": "Compare the hash of the zip with the one the maintainer published, by another route.",
+          "command": "update-check FILE.zip --sha256 HASH",
+          "why": "a hash from the same place as the file proves nothing"
+        },
+        {
+          "phase": "recovery",
+          "do": "Diagnose without starting anything, then go back to the last release you trust with deploy.sh and its zip (deploy.sh keeps a rollback; it runs outside this program).",
+          "command": "safe-mode",
+          "why": "diagnose first; then redeploy with the old zip (deploy.sh, outside this program)"
+        },
+        {
+          "phase": "recovery",
+          "do": "After going back, revoke tokens and keep outside modules off.",
+          "command": "clean-room start",
+          "why": "you review before you release"
+        },
+        {
+          "phase": "review",
+          "do": "Read the evidence list.",
+          "command": "evidence list",
+          "why": "what the program claims, with the last result"
+        }
+      ],
+      "after": "A signature proves where a file came from, not that the code is safe."
+    },
+    {
+      "id": "integrity-violation",
+      "title": "The integrity check reports changed files",
+      "signs": "integrity or doctor reports a file that differs from the manifest",
+      "steps": [
+        {
+          "phase": "containment",
+          "do": "Close the panel, API and modules.",
+          "command": "lockdown --reason \"integrity violation\"",
+          "why": "a changed file may be running"
+        },
+        {
+          "phase": "evidence",
+          "do": "Save the integrity report.",
+          "command": "integrity --json",
+          "why": "lists every file"
+        },
+        {
+          "phase": "evidence",
+          "do": "Save the audit log.",
+          "command": "audit export audit-before.json",
+          "why": "evidence first"
+        },
+        {
+          "phase": "diagnosis",
+          "do": "Check the data files too.",
+          "command": "db-check",
+          "why": "reports damaged, cut-off and sealed files; it cannot say whether damage was an accident or an attack"
+        },
+        {
+          "phase": "diagnosis",
+          "do": "Compare the settings with the approved baseline.",
+          "command": "baseline status",
+          "why": "shows what changed"
+        },
+        {
+          "phase": "recovery",
+          "do": "Redeploy the same release from a zip you trust (deploy.sh, outside this program), then check again.",
+          "command": "integrity",
+          "why": "clean means the files match the manifest of this version"
+        },
+        {
+          "phase": "review",
+          "do": "If it comes back, start the clean room.",
+          "command": "clean-room start",
+          "why": "revokes tokens; outside modules stay off"
+        }
+      ],
+      "after": "A modified file can also be your own edit. The program cannot tell why a file changed."
+    }
+  ]
+}

@@ -1,0 +1,145 @@
+{
+  "note": "Feature risk register (spec 12.21): one card per feature with the data it touches, who can reach it, what leaves the machine, what a misuse could do, the safeguards, the tests that cover them and what is NOT covered. These are descriptions, not scores; there is no 'percent secure'. Every test file named here must exist (a test checks).",
+  "features": [
+    {
+      "id": "idle", "name": "Idling and playing games",
+      "data": ["account logins and saved login tokens (sealed)", "the list of games to play"],
+      "access": ["the local panel (signed in)", "the command line on the machine"],
+      "network": ["Steam servers only, through the Steam client library"],
+      "impact": "an account shows as playing the chosen games; it does nothing else (no friends, chat, trades, key redemption or profile edits)",
+      "safeguards": ["a test fails if code uses a Steam client call outside the visible allow-list", "tokens sealed with the Vault key", "per-account operation rules (src/account-ops.js)"],
+      "tests": ["guarantees.test.js", "idler.test.js", "account-ops.test.js"],
+      "limits": ["Steam may act on idling regardless of what this program does; nothing here makes an account safe from Steam's rules"]
+    },
+    {
+      "id": "card-farming", "name": "Card farming",
+      "data": ["owned games and card drops left", "web session of the account (kept in memory)"],
+      "access": ["the local panel", "read-only module views"],
+      "network": ["steamcommunity.com and the Steam store pages for badges"],
+      "impact": "reads badge pages and plays games for drops; it does not trade or sell",
+      "safeguards": ["web session cookies never reach modules", "the guarantees test forbids trade, key and profile calls"],
+      "tests": ["farm.test.js", "idler-farm.test.js", "capabilities-readonly.test.js"],
+      "limits": ["relies on Steam's public pages, which can change"]
+    },
+    {
+      "id": "login", "name": "Steam sign-in (credentials, QR, Guard code)",
+      "data": ["password (typed, not stored)", "refresh tokens (sealed)", "QR challenge"],
+      "access": ["the person at the terminal or the signed-in panel"],
+      "network": ["Steam sign-in servers"],
+      "impact": "a stolen token lets someone act as the account until it is revoked in Steam",
+      "safeguards": ["tokens sealed (AES-256-GCM, Vault keys)", "login timeouts and QR protection", "quarantine and decommission commands"],
+      "tests": ["qr-login.test.js", "qr-flow.test.js", "qr-protection.test.js", "vault.test.js", "steam-login-timeout.test.js"],
+      "limits": ["sealed files are only as safe as the key folder; someone with both opens everything", "real Steam sign-in was exercised by the owner, not by the automated tests"]
+    },
+    {
+      "id": "guard", "name": "Steam Guard / two-factor service",
+      "data": ["Guard secrets (sealed with the guard key)", "one-time codes"],
+      "access": ["the signed-in panel, one code per button press"],
+      "network": ["Steam servers when enrolling"],
+      "impact": "the Guard secret can produce sign-in codes for the account",
+      "safeguards": ["separate guard key domain", "rate limits and a busy flag in the service", "modules never receive the secret"],
+      "tests": ["guard.test.js", "vault-secrets.test.js"],
+      "limits": ["a leaked guard key plus the data folder exposes the secrets"]
+    },
+    {
+      "id": "panel", "name": "Local web panel",
+      "data": ["everything the program manages, through a validated interface"],
+      "access": ["a user name and password, roles, API tokens"],
+      "network": ["listens on 127.0.0.1 by default; reachable from outside only if you change it or use a tunnel"],
+      "impact": "a signed-in administrator can change settings and accounts",
+      "safeguards": ["roles table and tests", "security headers, CSRF and rate limits", "control-plane seam with argument checks and secret scrubbing", "audit log of security operations"],
+      "tests": ["web.test.js", "web-auth.test.js", "web-hardening.test.js", "web-roles.test.js", "control-plane.test.js", "web-tls.test.js"],
+      "limits": ["panel and engine share one process (EXC-004)", "never tested against a determined attacker"]
+    },
+    {
+      "id": "api", "name": "Local API tokens",
+      "data": ["API tokens (only a hash is kept)"],
+      "access": ["whoever holds a token, within its scope"],
+      "network": ["the same local listener as the panel"],
+      "impact": "a token can read what the read scope allows (the only scope that exists); it cannot change anything",
+      "safeguards": ["read-only scope, expiry date, only a hash is kept", "revoke one or all (clean room revokes all)", "audit entries for creation and revoke"],
+      "tests": ["api-v1.test.js", "disaster-recovery.test.js"],
+      "limits": ["a token in a leaked shell history works until revoked"]
+    },
+    {
+      "id": "modules-bundled", "name": "Modules that ship with the program",
+      "data": ["masked labels, opaque ids, farm and stats views; some use sessions or the guard service"],
+      "access": ["the capabilities each module was granted"],
+      "network": ["only through the Network Broker catalog"],
+      "impact": "a flaw in a bundled module acts with its granted capabilities",
+      "safeguards": ["capability grants checked at load", "module sandbox (permission model, bubblewrap when present)", "integrity check stops a module whose files differ", "account scope (vsa-idle scope)"],
+      "tests": ["module-host.test.js", "capabilities-boundary.test.js", "bundled-modules.test.js", "integrity.test.js", "account-isolation.test.js"],
+      "limits": ["the account scope is checked in one process, not by the operating system", "the permission model alone does not restrict the network"]
+    },
+    {
+      "id": "modules-outside", "name": "Modules from outside the program",
+      "data": ["three read-only views with their own opaque ids and neutral labels"],
+      "access": ["only after your explicit approval of the module files (hash)"],
+      "network": ["no network access at all (enforced by the module sandbox)"],
+      "impact": "reads farm and status views of the accounts in its scope; no secrets, no network",
+      "safeguards": ["approval hash and re-approval after changes", "no network capability", "scan of module code before approval", "quarantine of accounts hides them from every module"],
+      "tests": ["module-scan.test.js", "module-store.test.js", "consent-jit.test.js", "sandbox-provider.test.js"],
+      "limits": ["default scope is all accounts (EXC-007)", "the scan is a pattern check, not a proof"]
+    },
+    {
+      "id": "broker", "name": "Network Broker",
+      "data": ["catalog parameters only (public data)"],
+      "access": ["modules that declare an endpoint in their manifest"],
+      "network": ["HTTPS to catalog hosts, with address checks against private ranges and rebinding"],
+      "impact": "a module can fetch the public data its catalog entry allows",
+      "safeguards": ["catalog of endpoints", "private-address and DNS rebinding checks", "budget, cache, per-host circuit breaker, resource gate"],
+      "tests": ["network-broker.test.js", "resources.test.js", "flow.test.js"],
+      "limits": ["the data class of a value is found by pattern; an unlisted secret shape would pass"]
+    },
+    {
+      "id": "backup", "name": "Encrypted backups and restore",
+      "data": ["tokens, config, state, account keys (sealed), written into one encrypted file"],
+      "access": ["whoever has the backup file AND its passphrase (16+ characters)"],
+      "network": ["only if you enable sending a backup to Telegram (encrypted file)"],
+      "impact": "a backup with a known passphrase gives every secret it holds",
+      "safeguards": ["scrypt + AES-256-GCM", "restore is journaled and put back after a crash", "a kept copy is never overwritten"],
+      "tests": ["backup-v2.test.js", "backup-telegram.test.js", "journal.test.js"],
+      "limits": ["old backups keep keys that were later rotated or destroyed", "the passphrase is stored sealed in config.json when you set it there"]
+    },
+    {
+      "id": "notify", "name": "Telegram notifications",
+      "data": ["bot token (sealed)", "short status messages"],
+      "access": ["whoever controls the bot chat"],
+      "network": ["api.telegram.org"],
+      "impact": "status text and optional encrypted backups go to Telegram's servers",
+      "safeguards": ["off by default", "messages carry masked labels, never logins or tokens"],
+      "tests": ["notify.test.js", "redact.test.js"],
+      "limits": ["Telegram is a third party; what you send there is out of this program's hands"]
+    },
+    {
+      "id": "rep4rep", "name": "Built-in Rep4Rep comment bot",
+      "data": ["its own API key (sealed)", "account list"],
+      "access": ["the signed-in panel (off until you switch it on)"],
+      "network": ["steamcommunity.com and the Rep4Rep service"],
+      "impact": "posts comments from your accounts when switched on",
+      "safeguards": ["off by default", "the only code allowed to post comments", "vulnerable libraries are limited to this feature (EXC-001 to EXC-003)"],
+      "tests": ["rep4rep.test.js", "guarantees.test.js"],
+      "limits": ["comment posting can violate a site's rules; that is your decision, not something the program can judge"]
+    },
+    {
+      "id": "update", "name": "Updates and rollback",
+      "data": ["the release zip", "the old version kept as vsa-core.old"],
+      "access": ["whoever can run deploy.sh on the machine"],
+      "network": ["npm registry during npm ci"],
+      "impact": "a bad release runs with the service's rights",
+      "safeguards": ["update-check (hash, strict zip, manifest, version rules, compile-only)", "deploy.sh rolls back if the new version does not stay up", "the data folder is never touched by the swap", "data-format migration with backup and rollback"],
+      "tests": ["airgap-update.test.js", "migration-engine.test.js", "integrity.test.js"],
+      "limits": ["unsigned manifest (EXC-005)", "npm ci downloads from the registry; there is no offline install yet"]
+    },
+    {
+      "id": "recovery", "name": "Recovery, clean room and repair",
+      "data": ["recovery copy of keys", "repair backups"],
+      "access": ["the owner, with the service stopped for destructive steps"],
+      "network": ["none: repair and recovery work on local files only"],
+      "impact": "a wrong repair could replace a file with an older version",
+      "safeguards": ["dry run by default, backup first, journal, read-back, rollback", "damaged files are kept, never deleted", "audit log and chain files are never edited by repair"],
+      "tests": ["repair-planner.test.js", "disaster-recovery.test.js", "journal.test.js", "recovery-key.test.js"],
+      "limits": ["no recovery drill has been run on a new machine", "where the recovery key is kept is up to you"]
+    }
+  ]
+}

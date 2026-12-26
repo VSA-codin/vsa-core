@@ -1,0 +1,15 @@
+{
+  "id": "deck-linux-explorer",
+  "title": "Steam Deck & Linux Explorer",
+  "version": "1.0.0",
+  "author": "VSA Core",
+  "entry": "server.js",
+  "view": "view.js",
+  "needs": ["network"],
+  "sandbox": { "read": ["../_shared"], "write": [], "data": true },
+  "network": {
+    "hosts": ["store.steampowered.com"],
+    "reason": "The platforms printed on the public store page of a game (whether the store lists Linux), one game at a time, only when you press Refresh.",
+    "endpoints": ["store.details"]
+  }
+}

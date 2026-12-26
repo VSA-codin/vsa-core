@@ -1,0 +1,65 @@
+{
+  "persona": "invisible",
+  "accounts": null,
+  "idle": {
+    "mode": "all",
+    "selectedApps": [],
+    "batchSize": 32,
+    "rotateHours": 6,
+    "excludeApps": []
+  },
+  "farm": {
+    "enabled": false,
+    "simultaneous": 32,
+    "recheckMinutes": 15
+  },
+  "web": {
+    "enabled": false,
+    "host": "127.0.0.1",
+    "port": 8787,
+    "allowedHosts": [],
+    "artwork": true,
+    "secureCookie": false,
+    "rotateToken": true
+  },
+  "ui": {
+    "language": "en",
+    "timeZone": null
+  },
+  "accountSettings": {},
+  "notify": {
+    "telegram": {
+      "enabled": false,
+      "botToken": "",
+      "chatId": "",
+      "problems": true,
+      "startup": true,
+      "farmDone": true,
+      "rep4rep": true,
+      "profileNames": true,
+      "panelUrl": null,
+      "dailySummary": "22:00",
+      "offlineMinutes": 30,
+      "tokenExpiry": true,
+      "goals": true,
+      "system": true,
+      "freeGames": true,
+      "rep4repStaleHours": 48,
+      "sendBackup": false,
+      "backupAt": "22:00",
+      "backupWithPassphrase": true
+    }
+  },
+  "backup": {
+    "auto": false,
+    "password": "",
+    "everyDays": 7,
+    "keep": 4,
+    "dir": null
+  },
+  "freeGames": {
+    "enabled": false,
+    "country": "us"
+  },
+  "modules": []
+}

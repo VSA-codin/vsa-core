@@ -1,0 +1,10 @@
+{
+  "name": "hello-module",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Level 1: a page and one read-only route, no permissions.",
+  "scripts": {
+    "test": "node test/module.test.js && node test/example.test.js"
+  }
+}

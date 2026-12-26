@@ -1,0 +1,10 @@
+{
+  "name": "event-driven",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Level 3: reads recent public Core events and publishes one.",
+  "scripts": {
+    "test": "node test/module.test.js && node test/example.test.js"
+  }
+}

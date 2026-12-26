@@ -1,0 +1,10 @@
+{
+  "name": "local-storage",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Level 5: a small local file with export, import and wipe.",
+  "scripts": {
+    "test": "node test/module.test.js && node test/example.test.js"
+  }
+}

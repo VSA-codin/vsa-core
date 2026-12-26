@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "module": "local-storage",
+  "version": "0.1.0",
+  "collects": [],
+  "storesLocally": true,
+  "files": [
+    "state.json"
+  ],
+  "retention": "Until you press Wipe or remove the module with --purge.",
+  "export": "route \"export\" returns the stored data as JSON",
+  "deletion": "route \"wipe\" deletes the stored file; removing the module with --purge deletes its data folder",
+  "network": [],
+  "sendsData": false,
+  "telemetry": false
+}

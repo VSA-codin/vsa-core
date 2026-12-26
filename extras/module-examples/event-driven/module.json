@@ -1,0 +1,22 @@
+{
+  "id": "event-driven",
+  "title": "Event-driven Example",
+  "version": "0.1.0",
+  "author": "VSA Core examples",
+  "description": "Level 3: reads recent public Core events and publishes one.",
+  "license": "MIT",
+  "sdk": 1,
+  "core": {
+    "min": "0.100.0"
+  },
+  "entry": "server.js",
+  "view": "view.js",
+  "needs": [
+    "events"
+  ],
+  "sandbox": {
+    "read": [],
+    "write": [],
+    "data": false
+  }
+}

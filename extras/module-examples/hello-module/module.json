@@ -1,0 +1,20 @@
+{
+  "id": "hello-module",
+  "title": "Hello Module",
+  "version": "0.1.0",
+  "author": "VSA Core examples",
+  "description": "Level 1: a page and one read-only route, no permissions.",
+  "license": "MIT",
+  "sdk": 1,
+  "core": {
+    "min": "0.100.0"
+  },
+  "entry": "server.js",
+  "view": "view.js",
+  "needs": [],
+  "sandbox": {
+    "read": [],
+    "write": [],
+    "data": false
+  }
+}

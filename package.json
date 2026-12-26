@@ -1,0 +1,58 @@
+{
+  "name": "vsa-core",
+  "version": "1.0.0",
+  "vsaDataFormat": 1,
+  "private": true,
+  "description": "VSA Core: privacy-first Steam idler with a local control panel, card farming and the built-in Rep4Rep comment bot.",
+  "bin": {
+    "vsa-idle": "bin/vsa-idle.js"
+  },
+  "main": "src/idler.js",
+  "scripts": {
+    "postinstall": "node scripts/patch-steam-user.js",
+    "start": "node bin/vsa-idle.js run",
+    "manifest": "node scripts/make-manifest.js",
+    "check": "node --check bin/vsa-idle.js && node --check src/shared-intelligence.js && node --check src/proc-metrics.js && node --check scripts/platform-smoke.js && node --check src/module-limits.js && node --check src/sigusr1-guard.js && node --check modules/rotation-presets/schedule.js && node --check src/destination-broker.js && node --check src/release-gate.js && node --check scripts/make-readiness-report.js && node --check src/config.js && node --check src/paths.js && node --check src/store.js && node --check src/jwt.js && node --check src/privacy.js && node --check src/log.js && node --check src/prompt.js && node --check src/rotation.js && node --check src/idler.js && node --check src/steam.js && node --check src/badges.js && node --check src/farm.js && node --check src/settings.js && node --check src/artwork.js && node --check src/doctor.js && node --check src/guard.js && node --check src/account-settings.js && node --check src/stats.js && node --check src/qr-login.js && node --check src/web/auth.js && node --check src/jit.js && node --check src/flow.js && node --check src/offline.js && node --check src/web/roles.js && node --check src/web/users.js && node --check src/web/audit.js && node --check src/recovery-key.js && node --check src/consent.js && node --check src/lockdown.js && node --check src/audit-log.js && node --check src/integrity.js && node --check src/baseline.js && node --check src/quarantine.js && node --check src/account-ops.js && node --check src/control-plane.js && node --check src/clean-room.js && node --check src/recovery-plan.js && node --check src/host-hardening.js && node --check src/atomic-write.js && node --check src/journal.js && node --check src/zip-read.js && node --check src/airgap-update.js && node --check src/migrations.js && node --check src/repair-planner.js && node --check src/account-keys.js && node --check src/account-scope.js && node --check src/secret-scan.js && node --check src/support-bundle.js && node --check src/uninstall-plan.js && node --check src/data-governance.js && node --check src/evidence.js && node --check scripts/record-release-results.js && node --check src/trusted-time.js && node --check src/recovery-drill.js && node --check src/replay.js && node --check src/steam-registry.js && node --check src/data-confidence.js && node --check src/account-health.js && node --check src/supply-chain.js && node --check src/vuln-watch.js && node --check src/module-conflicts.js && node --check src/scorecard.js && node --check src/deployment-profiles.js && node --check src/compat-report.js && node --check src/incident.js && node --check src/module-kit.js && node --check src/conformance.js && node --check src/release-log.js && node --check src/privacy-lab.js && node --check src/module-sim.js && node --check src/capacity.js && node --check src/farm-scheduler.js && node --check src/farm-history.js && node --check src/shared-intelligence.js && node --check src/file-broker.js && node --check src/file-roots.js && node --check src/notification-broker.js && node --check src/chaos-lab.js && node --check src/fuzz-lab.js && node --check src/library-meta.js && node --check src/groups.js && node --check src/event-bus.js && node --check src/provenance.js && node --check src/notify-channels.js && node --check src/notification-center.js && node --check src/module-observatory.js && node --check src/rep4rep-insights.js && node --check src/account-security.js && node --check src/asf-migrate.js && node --check src/module-matrix.js && node --check src/instance-isolation.js && node --check scripts/build-release.js && node --check src/policy-engine.js && node --check src/config-preview.js && node --check src/shadow.js && node --check src/decision-trace.js && node --check src/security-exceptions.js && node --check scripts/check-exceptions.js && node scripts/check-exceptions.js && node --check src/migration-engine.js && node --check src/db-integrity.js && node --check src/circuit-breaker.js && node --check src/resource-governor.js && node --check src/network-broker.js && node --check src/start-queue.js && node --check scripts/make-manifest.js && node --check src/safe-mode.js && node --check src/web/modules.js && node --check src/web/server.js && node --check src/web/public/app.js && node --check src/web/public/i18n.js && node --check src/bundled-modules.js && node --check src/login-all.js && node --check src/avatars.js && node --check src/backup.js && node --check src/goals.js && node --check src/schedule.js && node --check src/notify.js && node --check src/autobackup.js && node --check src/sysmon.js && node --check src/freegames.js && node --check src/vault.js && node --check src/vault-tools.js && node --check src/winacl.js && node --check src/module-host.js && node --check src/module-child.js && node --check src/capabilities.js && node --check src/twofa-service.js && node --check src/redact.js && node --check src/forget.js && node --check src/report.js && node --check src/rep4rep.js && node --check scripts/audit-gate.js && npm run check --workspace rep4rep-bot && node scripts/check-modules.js && node --check twofa/panel-module/server.js && node --check twofa/panel-module/view.js && node --check src/module-sdk.js && node --check src/module-create.js && node --check src/module-pack.js && node --check scripts/make-modules-matrix.js",
+    "test": "node --test --require ./test/setup-keys.js"
+  },
+  "engines": {
+    "node": "^22.13.0 || ^24.0.0 || >=26.0.0"
+  },
+  "dependencies": {
+    "qrcode-terminal": "0.12.0",
+    "steam-session": "1.9.4",
+    "steam-user": "5.3.0"
+  },
+  "overrides": {
+    "adm-zip": "0.6.1",
+    "steam-appticket": {
+      "protobufjs": "7.6.6"
+    },
+    "request": {
+      "form-data": "2.5.6",
+      "qs": "6.16.0"
+    }
+  },
+  "keywords": [
+    "steam",
+    "idle",
+    "vps",
+    "privacy"
+  ],
+  "author": "VSA (Discord: ._vsa) <https://github.com/VSA-codin>",
+  "license": "MIT",
+  "workspaces": [
+    "r4r"
+  ],
+  "allowScripts": {
+    "protobufjs": false
+  },
+  "homepage": "https://github.com/VSA-codin/vsa-core",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/VSA-codin/vsa-core.git"
+  },
+  "bugs": {
+    "url": "https://github.com/VSA-codin/vsa-core/issues"
+  }
+}

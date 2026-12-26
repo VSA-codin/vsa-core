@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "module": "network-enabled",
+  "version": "0.1.0",
+  "collects": [
+    {
+      "via": "network",
+      "what": "named endpoints of the Network Broker for hosts declared in the manifest and granted by you"
+    }
+  ],
+  "storesLocally": false,
+  "files": [],
+  "retention": "nothing is stored",
+  "export": "nothing to export",
+  "deletion": "nothing to delete",
+  "network": [
+    "store.steampowered.com"
+  ],
+  "sendsData": false,
+  "telemetry": false
+}

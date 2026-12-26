@@ -1,0 +1,10 @@
+{
+  "id": "game-storage-manager",
+  "title": "Game Storage Manager",
+  "version": "1.0.0",
+  "author": "VSA Core",
+  "entry": "server.js",
+  "view": "view.js",
+  "needs": ["fileRead", "resourceRead"],
+  "sandbox": { "read": ["../_shared"], "write": [], "data": true }
+}

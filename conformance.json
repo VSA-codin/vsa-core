@@ -1,0 +1,77 @@
+{
+  "note": "Security Conformance Kit (spec 12.45): contract tests that run offline with invented accounts and data. A result is PASS, FAIL or NOT RUN with the tool version, the environment and the date. It is NOT a security certificate: it says the listed tests passed on this machine for this version.",
+  "contracts": [
+    {
+      "id": "vault-no-disclosure",
+      "title": "The Vault does not disclose secrets",
+      "contract": "a sealed value cannot be opened with the wrong domain or context; secret values are not returned in lists, logs or reports",
+      "tests": [
+        "vault.test.js",
+        "vault-secrets.test.js",
+        "vault-tools.test.js",
+        "redact.test.js"
+      ],
+      "notCovered": "does not show how the keys on your machine are stored or protected: see `vsa-idle vault status`"
+    },
+    {
+      "id": "broker-blocks-hosts",
+      "title": "The network broker blocks other hosts",
+      "contract": "only catalog endpoints, no address, port, header, redirect; private, loopback, metadata and rebinding answers refused",
+      "tests": [
+        "network-broker.test.js"
+      ],
+      "notCovered": "tests use a fake transport for most cases; real servers were not contacted"
+    },
+    {
+      "id": "capability-limit",
+      "title": "The module host does not let a module go past its capabilities",
+      "contract": "a module gets only the capabilities granted and approved; names outside the list are refused; a module from outside gets the three read-only views at most",
+      "tests": [
+        "capabilities-boundary.test.js",
+        "capabilities-readonly.test.js",
+        "module-host.test.js"
+      ],
+      "notCovered": "tests of the system sandbox are skipped on a machine without one (they are then neither PASS nor FAIL)"
+    },
+    {
+      "id": "revocation-blocks",
+      "title": "Revocation blocks later calls",
+      "contract": "a revoked grant or module stops working; single-use consent is bound to module, operation and account",
+      "tests": [
+        "consent-jit.test.js"
+      ],
+      "notCovered": "does not show that every future capability will be wired through the same check"
+    },
+    {
+      "id": "backup-rejects-hostile",
+      "title": "A backup rejects a hostile archive",
+      "contract": "changed header, bad checksums, duplicate or unknown paths, decompression bombs, links in the way, unsafe names",
+      "tests": [
+        "backup-v2.test.js",
+        "fuzz-lab.test.js"
+      ],
+      "notCovered": "fuzzing here is a smoke test; a restore on a real second machine was not rehearsed"
+    },
+    {
+      "id": "update-rejects-rollback",
+      "title": "An update check rejects a changed manifest, a rollback and a hostile zip",
+      "contract": "hash and structure of the zip, manifest differences, downgrade and rollback marks, unsafe names, zip bombs",
+      "tests": [
+        "airgap-update.test.js",
+        "trusted-time.test.js"
+      ],
+      "notCovered": "the program does NOT verify a cryptographic release signature (no TUF chain); an unsigned zip is judged by hash and structure only, and the hash must come from you"
+    },
+    {
+      "id": "privacy-export-masks",
+      "title": "Privacy exports mask data",
+      "contract": "support bundles, the compatibility report and replay scenarios hide logins, SteamIDs, tokens and paths; the scanner blocks a leak",
+      "tests": [
+        "privacy-tools.test.js",
+        "compat-report.test.js",
+        "recovery-drill.test.js"
+      ],
+      "notCovered": "masks what the patterns know; an unusual secret shape passes (documented in src/secret-scan.js)"
+    }
+  ]
+}

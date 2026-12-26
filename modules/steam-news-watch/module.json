@@ -1,0 +1,29 @@
+{
+  "id": "steam-news-watch",
+  "title": "News Watch",
+  "version": "1.0.0",
+  "author": "VSA Core",
+  "entry": "server.js",
+  "view": "view.js",
+  "needs": [
+    "network",
+    "events"
+  ],
+  "sandbox": {
+    "read": [
+      "../_shared"
+    ],
+    "write": [],
+    "data": true
+  },
+  "network": {
+    "hosts": [
+      "api.steampowered.com",
+      "store.steampowered.com"
+    ],
+    "reason": "News and update posts of the games you watch (public Steam web API).",
+    "endpoints": [
+      "news.app"
+    ]
+  }
+}

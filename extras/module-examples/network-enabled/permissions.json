@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "sdk": 1,
+  "needs": [
+    "network"
+  ],
+  "why": {
+    "network": "named endpoints of the Network Broker for hosts declared in the manifest and granted by you"
+  },
+  "network": {
+    "hosts": [
+      "store.steampowered.com"
+    ],
+    "endpoints": [
+      "store.details"
+    ],
+    "reason": "Public store details of one game, only when you press Refresh."
+  },
+  "sandbox": {
+    "read": [],
+    "write": [],
+    "data": false
+  }
+}

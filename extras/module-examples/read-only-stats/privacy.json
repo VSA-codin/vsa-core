@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "module": "read-only-stats",
+  "version": "0.1.0",
+  "collects": [
+    {
+      "via": "accountStatusRead",
+      "what": "pseudonymous status of the accounts (an opaque id and a label, never a login name)"
+    },
+    {
+      "via": "statsRead",
+      "what": "daily online and game minutes (1 to 90 days)"
+    }
+  ],
+  "storesLocally": false,
+  "files": [],
+  "retention": "nothing is stored",
+  "export": "nothing to export",
+  "deletion": "nothing to delete",
+  "network": [],
+  "sendsData": false,
+  "telemetry": false
+}
